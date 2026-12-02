@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Anti-Crawler / Strict No-Index Protection -->
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+    <meta name="googlebot" content="noindex, nofollow, noarchive">
+
+    <title>PRAKHAR TV+ | Private Streamverse</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
+
+    <!-- Shaka Player Dark UI and Core Engine via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.ui.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/controls.css">
+    <script>
+        // Install Shaka polyfills immediately before anything else runs
+        if (window.shaka) {
+            shaka.polyfill.installAll();
+        }
+    </script>
+
+    <!-- Pre-bundled Live Channels -->
+    <script src="channels.js?v=1795495983010"></script>
+    <!-- Universal Movies & Series (VOD) Styles & Engine -->
+    <link rel="stylesheet" href="vod-theme.css?v=20261123_theme1">
+    <script src="vod-engine.js?v=20261123_vod1"></script>
+
+    <!-- Always-Active Background Playback & Visibility Spoofing -->
+    <script>
+        (function () {
+            // Spoof Page Visibility API so browser/player thinks window is ALWAYS foreground active
+            try {
+                Object.defineProperty(document, 'hidden', { get: () => false, configurable: true });
+                Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true });
+                Object.defineProperty(document, 'webkitHidden', { get: () => false, configurable: true });
+                Object.defineProperty(document, 'webkitVisibilityState', { get: () => 'visible', configurable: true });
+                Document.prototype.hasFocus = () => true;
+
+                // Stop blur/focusout events from pausing media
+                window.addEventListener('blur', (e) => e.stopImmediatePropagation(), true);
+                window.addEventListener('focusout', (e) => e.stopImmediatePropagation(), true);
+            } catch (e) { }
+        })();
+    </script>
+
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        serif: ['Instrument Serif', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: { purple: '#9333ea', indigo: '#6366f1', blue: '#3b82f6' },
+                        prakhar: {
+                            glow: '#06b6d4',
+                            accent: '#7c3aed',
+                            rose: '#f43f5e',
+                            gold: '#fbbf24',
+                            surface: '#090a10',
+                            card: '#0e111a',
+                            border: '#1a2030'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Alpine.js Core -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+
+    <style>
+        /* ================= DESIGN TOKENS ================= */
+        :root {
+            --bg: #07080d;
+            --surface: #0d0f17;
+            --surface-2: #131622;
+            --line: rgba(255, 255, 255, 0.08);
+            --line-strong: rgba(255, 255, 255, 0.16);
+            --text: #f2f3f7;
+            --text-2: #b4b8c6;
+            --text-3: #8a8fa3;
+            --violet: #8b5cf6;
+            --indigo: #6366f1;
+            --blue: #4f8cff;
+            --live: #f43f5e;
+            --ok: #34d399;
+            --grad: linear-gradient(100deg, #a78bfa 0%, #7c8cff 55%, #60a5fa 100%);
+            --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --t-fast: 160ms; --t-med: 280ms; --t-slow: 700ms;
+            --shadow-pop: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+        }
+
+        [x-cloak] { display: none !important; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--bg) !important;
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+            -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+        }
+        .font-display { letter-spacing: -0.02em; }
+        .no-scrollbar { scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(96, 165, 250, 0.7); }
+
+        /* Inputs: keep text selectable and always readable */
+        input, textarea {
+            -webkit-user-select: text !important; -moz-user-select: text !important; user-select: text !important;
+            color: var(--text) !important; -webkit-text-fill-color: var(--text) !important;
+            caret-color: var(--blue) !important;
+        }
+        input::placeholder { color: var(--text-3) !important; -webkit-text-fill-color: var(--text-3) !important; }
+
+        /* Shaka */
+        .shaka-video-container { width: 100% !important; height: 100% !important; border-radius: 0; overflow: hidden; background: transparent !important; }
+        .shaka-controls-container { background: transparent !important; }
+
+        /* Focus: visible ring for keyboard and TV remote, no layout-shifting scale */
+        button:focus-visible, a:focus-visible, .tv-focus:focus-visible {
+            outline: 2px solid var(--blue); outline-offset: 3px; border-radius: var(--r-md); z-index: 40;
+        }
+        input:focus, input:focus-visible { outline: none; transform: none; }
+
+        /* ================= COMPONENTS ================= */
+        .container-x { max-width: 1720px; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+        .glass { background: rgba(10, 11, 18, 0.72); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
+        .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .serif-accent { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; letter-spacing: 0; }
+
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: .5rem;
+            font: 500 .6875rem/1 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase;
+            color: var(--text-2); padding: .4rem .7rem; border-radius: 999px;
+            border: 1px solid var(--line-strong); background: rgba(255,255,255,.03);
+        }
+        .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--live); display: inline-block; }
+        .dot.pulse { animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+            font: 600 .8125rem/1 'Inter', sans-serif; padding: .8rem 1.15rem; border-radius: var(--r-md);
+            border: 1px solid var(--line-strong); color: var(--text); background: rgba(255,255,255,.04);
+            cursor: pointer; transition: background-color var(--t-med) var(--ease), border-color var(--t-med) var(--ease), opacity var(--t-med) var(--ease), color var(--t-med) var(--ease);
+        }
+        .btn:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); }
+        .btn:active { opacity: .85; }
+        .btn:disabled { opacity: .45; cursor: not-allowed; }
+        .btn-primary {
+            position: relative; border-color: transparent; color: #0b0c14;
+            background: var(--grad); background-size: 140% 100%; background-position: 0% 0;
+            transition: background-position var(--t-slow) var(--ease), opacity var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease);
+        }
+        .btn-primary:hover { background: var(--grad); background-size: 140% 100%; background-position: 100% 0; box-shadow: 0 10px 30px -12px rgba(124,140,255,.7); }
+        .btn-primary:disabled { background: #23263a; color: #6b7088; box-shadow: none; }
+        .btn-sm { padding: .55rem .8rem; font-size: .75rem; border-radius: var(--r-sm); }
+        .btn-icon { padding: .55rem; border-radius: var(--r-sm); }
+        .btn-danger { background: rgba(244,63,94,.12); border-color: rgba(244,63,94,.35); color: #fda4af; }
+        .btn-danger:hover { background: rgba(244,63,94,.2); }
+
+        .nav-link {
+            position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .2rem;
+            font: 500 .8125rem/1 'Inter', sans-serif; color: var(--text-3); cursor: pointer; background: none; border: 0;
+            transition: color var(--t-med) var(--ease);
+        }
+        .nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px; background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform var(--t-med) var(--ease); }
+        .nav-link:hover { color: var(--text); }
+        .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+        .nav-link[aria-current="page"] { color: var(--text); }
+
+        .chip {
+            display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; cursor: pointer;
+            font: 500 .8125rem/1 'Inter', sans-serif; padding: .6rem .9rem; border-radius: 999px;
+            color: var(--text-2); background: transparent; border: 1px solid var(--line);
+            transition: background-color var(--t-med) var(--ease), color var(--t-med) var(--ease), border-color var(--t-med) var(--ease);
+        }
+        .chip:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255,255,255,.04); }
+        .chip[aria-pressed="true"] { color: #0b0c14; background: var(--text); border-color: var(--text); }
+        .chip .count { font: 500 .6875rem 'JetBrains Mono', monospace; opacity: .6; }
+
+        .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+        .field {
+            width: 100%; padding: .7rem .9rem; border-radius: var(--r-md); background: var(--surface-2);
+            border: 1px solid var(--line-strong); font-size: .875rem; transition: border-color var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease);
+        }
+        .field:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(79,140,255,.18); }
+
+        /* Channel card: one accent on hover only, no permanent coloured borders */
+        .channel-card {
+            position: relative; display: flex; flex-direction: column; gap: .75rem; padding: .75rem; cursor: pointer;
+            background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+            transition: border-color var(--t-med) var(--ease), background-color var(--t-med) var(--ease), transform var(--t-med) var(--ease);
+        }
+        .channel-card:hover { border-color: rgba(124,140,255,.5); background: var(--surface-2); transform: translateY(-3px); }
+        .channel-card .art { position: relative; aspect-ratio: 16/9; border-radius: var(--r-md); background: #05060a; display: grid; place-items: center; overflow: hidden; }
+        .channel-card .art img { position: absolute; inset: .75rem; width: calc(100% - 1.5rem); height: calc(100% - 1.5rem); object-fit: contain; transition: transform var(--t-slow) var(--ease); }
+        .channel-card:hover .art img { transform: scale(1.06); }
+        .channel-card .play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(7,8,13,.55); opacity: 0; transition: opacity var(--t-med) var(--ease); }
+        .channel-card:hover .play, .channel-card:focus-visible .play { opacity: 1; }
+        .play-disc { width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--text); color: #0b0c14; display: grid; place-items: center; }
+
+        /* Hero: layered radial glow that follows the pointer (CSS vars, no render loop) */
+        .hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; border: 1px solid var(--line); background: #0a0b13; }
+        .hero::before {
+            content: ""; position: absolute; inset: 0; z-index: -2;
+            background:
+              radial-gradient(520px circle at var(--mx, 78%) var(--my, 0%), rgba(124,140,255,.22), transparent 60%),
+              radial-gradient(700px circle at 0% 100%, rgba(139,92,246,.16), transparent 60%);
+            transition: background-position var(--t-med);
+        }
+        .hero::after { /* grain lives only on the hero */
+            content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .05; mix-blend-mode: screen;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* Scroll reveal */
+        .reveal { opacity: 0; transform: translateY(18px); transition: opacity var(--t-slow) var(--ease), transform var(--t-slow) var(--ease); transition-delay: var(--d, 0ms); }
+        .reveal.is-visible { opacity: 1; transform: none; }
+
+        .stat-num { font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+    <script>
+        // Anti-Popup Shield for Embedded VOD Players
+        (function() {
+            try {
+                const originalOpen = window.open;
+                window.open = function(url, target, features) {
+                    if (url && (url.includes('tmdb') || url.includes('vidsrc') || url.includes('vidlink') || url.includes('embed'))) {
+                        return originalOpen.call(window, url, target, features);
+                    }
+                    console.log('[AdShield] Blocked unauthorized popup window:', url);
+                    return null;
+                };
+            } catch(e) {}
+        })();
+    </script>
+</head>
+
+<body class="antialiased min-h-screen selection:bg-indigo-400/40">
+    <div x-data="prakharTvPortal()" x-init="initApp()" x-cloak class="relative min-h-screen flex flex-col">
+
+        <!-- PASSCODE GATE -->
+        <div x-show="!isUnlocked" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+            role="dialog" aria-modal="true" aria-labelledby="gate-title"
+            class="fixed inset-0 z-[99999] bg-[#07080d]/95 backdrop-blur-2xl flex items-center justify-center p-4">
+            <div class="relative w-full max-w-sm panel p-8 text-center shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] overflow-hidden">
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-48 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-xl border border-white/10 bg-[#0d0f17] grid place-items-center text-indigo-300 mb-5">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <h2 id="gate-title" class="font-display text-2xl font-semibold text-white">Prakhar <span class="serif-accent grad-text text-3xl">tv+</span></h2>
+                    <p class="text-xs text-[color:var(--text-3)] mt-1.5">Private family portal. Enter your passcode to continue.</p>
+                </div>
+
+                <form @submit.prevent="verifyPin()" class="relative z-10 mt-7 space-y-4 text-left">
+                    <div class="space-y-1.5">
+                        <label for="pin-input" class="text-[11px] font-mono text-[color:var(--text-3)] uppercase tracking-wider">Passcode or admin PIN</label>
+                        <input id="pin-input" type="password" maxlength="6" inputmode="numeric" x-model="pinInput"
+                            :disabled="isLockedOut" placeholder="••••" autofocus autocomplete="off"
+                            class="field text-center tracking-[0.5em] text-2xl font-semibold font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+                            :class="pinError ? '!border-rose-500 !shadow-[0_0_0_3px_rgba(244,63,94,.2)]' : ''" />
+                    </div>
+                    <div x-show="pinError" class="space-y-1" role="alert">
+                        <p class="text-xs text-rose-400 font-medium" x-text="pinErrorMessage"></p>
+                        <p x-show="failedAttempts > 0 && !isLockedOut" class="text-[11px] text-[color:var(--text-3)] font-mono">
+                            Attempts remaining: <span class="text-rose-400" x-text="5 - failedAttempts"></span>
+                        </p>
+                    </div>
+                    <button type="submit" :disabled="isLockedOut" class="btn btn-primary w-full">
+                        <span x-text="isLockedOut ? `Locked (${lockoutTimer}s)` : 'Unlock portal'"></span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- FEED SETTINGS MODAL -->
+        <div x-show="showFeedModal" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+            @keydown.escape.window="showFeedModal = false"
+            role="dialog" aria-modal="true" aria-labelledby="feed-title"
+            class="fixed inset-0 z-[99998] bg-[#07080d]/85 backdrop-blur-xl flex items-center justify-center p-4">
+            <div class="w-full max-w-lg panel p-6 sm:p-8 space-y-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]">
+                <div class="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
+                    <div>
+                        <h3 id="feed-title" class="font-display text-lg font-semibold text-white">Playlist feed</h3>
+                        <p class="text-xs text-[color:var(--text-3)] mt-0.5">Set the live M3U source or a local proxy.</p>
+                    </div>
+                    <button @click="showFeedModal = false" class="btn btn-icon" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs space-y-1.5">
+                        <p class="font-semibold text-white">Why do JioTV streams stop working?</p>
+                        <p class="text-[color:var(--text-2)] leading-relaxed text-[11.5px]">
+                            JioTV CDN tokens (<code class="text-amber-300">__hdnea__</code>) expire every 6 hours. Once a static token expires the CDN answers
+                            <span class="text-rose-400 font-mono">HTTP 403</span>. To keep playback working, enter an active M3U URL, a GitHub raw link,
+                            or a local proxy such as <code class="text-indigo-300 font-mono">http://localhost:5001/playlist.m3u</code> from JioTV-Go.
+                        </p>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="feed-url" class="text-[11px] font-mono text-[color:var(--text-3)] uppercase tracking-wider">Playlist URL</label>
+                        <input id="feed-url" type="url" x-model="customFeedUrl" placeholder="https://… or http://localhost:5001/playlist.m3u" class="field font-mono !text-xs" />
+                    </div>
+                    <div x-show="feedSyncStatus" class="p-3 rounded-xl text-xs font-mono" role="status"
+                        :class="feedSyncSuccess ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border border-rose-500/30 text-rose-300'"
+                        x-text="feedSyncStatus"></div>
+                    <div class="flex items-center gap-3 pt-1">
+                        <button @click="syncCustomFeed()" :disabled="syncingFeed" class="btn btn-primary flex-1">
+                            <span x-show="syncingFeed" class="w-3.5 h-3.5 border-2 border-black/30 border-t-black rounded-full animate-spin"></span>
+                            <span x-text="syncingFeed ? 'Syncing…' : 'Sync and update channels'"></span>
+                        </button>
+                        <button @click="resetToDefaultFeed()" class="btn">Reset default</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ERROR MODAL -->
+        <div x-show="showErrorModal" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+            @keydown.escape.window="showErrorModal = false"
+            role="alertdialog" aria-modal="true" aria-labelledby="err-title"
+            class="fixed inset-0 z-[99999] bg-[#07080d]/85 backdrop-blur-xl flex items-center justify-center p-4">
+            <div class="w-full max-w-lg panel p-6 sm:p-8 space-y-5 text-left border-rose-500/30 shadow-[0_30px_80px_-20px_rgba(244,63,94,0.25)]">
+                <div class="flex items-start justify-between gap-3 pb-4 border-b border-white/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/30 grid place-items-center text-rose-400 flex-shrink-0">
+                            <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 id="err-title" class="font-display text-base font-semibold text-white" x-text="errorModalTitle"></h3>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-rose-500/10 border border-rose-500/30 text-[10px] font-mono font-semibold text-rose-300" x-text="errorModalBadge"></span>
+                        </div>
+                    </div>
+                    <button @click="showErrorModal = false" class="btn btn-icon" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="space-y-3.5">
+                    <p class="text-sm text-[color:var(--text)] leading-relaxed" x-text="errorModalMessage"></p>
+                    <div x-show="errorModalDetails" class="p-3 rounded-xl bg-black/40 border border-white/10 text-[11px] font-mono text-[color:var(--text-2)] leading-normal break-all">
+                        <span class="text-rose-400 font-semibold block mb-1">Technical details</span>
+                        <span x-text="errorModalDetails"></span>
+                    </div>
+                    <div x-show="errorModalTip" class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs space-y-1">
+                        <div class="flex items-center gap-1.5 font-semibold text-indigo-200"><i data-lucide="info" class="w-4 h-4"></i><span>What to try</span></div>
+                        <p class="text-[11.5px] leading-relaxed text-[color:var(--text-2)]" x-text="errorModalTip"></p>
+                    </div>
+                    <div class="pt-2 flex flex-wrap items-center justify-end gap-2.5">
+                        <a x-show="isAdmin && errorModalUrl" :href="errorModalUrl" target="_blank" rel="noopener" class="btn btn-sm" title="Open URL directly in a browser tab">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>Open API link
+                        </a>
+                        <button x-show="isAdmin" @click="showErrorModal = false; showFeedModal = true" class="btn btn-sm">Change feed settings</button>
+                        <button x-show="isAdmin" @click="showErrorModal = false; loadSampleTestStream()" class="btn btn-sm">Play test stream</button>
+                        <button @click="showErrorModal = false" class="btn btn-sm btn-primary">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <header class="sticky top-0 z-50 w-full glass border-b border-white/[0.07]">
+            <div class="container-x h-16 lg:h-[72px] flex items-center justify-between gap-4">
+                <div class="flex items-center gap-8 min-w-0">
+                    <button @click="goHome()" class="flex items-center gap-3 text-left group" aria-label="Prakhar TV+ home">
+                        <span class="w-9 h-9 rounded-lg border border-white/10 bg-[#0d0f17] grid place-items-center font-display font-bold text-base grad-text transition-colors group-hover:border-white/30">P</span>
+                        <span class="font-display text-lg font-semibold tracking-tight text-white leading-none">Prakhar<span class="grad-text">tv+</span></span>
+                    </button>
+                    <nav class="hidden md:flex items-center gap-6" aria-label="Primary">
+                        <button @click="goHome(); selectedCategory = 'All'" class="nav-link"
+                            :aria-current="currentView === 'home' && selectedCategory !== 'Favourites' ? 'page' : null">Explore</button>
+                        <button @click="selectCategory('Favourites')" class="nav-link"
+                            :aria-current="selectedCategory === 'Favourites' ? 'page' : null">
+                            Favourites <span class="font-mono text-[10px] text-[color:var(--text-3)]" x-text="favouriteIds.length"></span>
+                        </button>
+                        <button @click="openVodPortal()" class="nav-link font-medium" :aria-current="currentView === 'vod' ? 'page' : null">
+                            <span class="text-amber-400">🎬</span> Movies & Series
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="flex-1 max-w-md">
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-[color:var(--text-3)]"><i data-lucide="search" class="w-4 h-4"></i></span>
+                        <input type="text" x-model="search" @focus="goHome()" aria-label="Search channels"
+                            :placeholder="`Search ${channels.length} channels`"
+                            class="field !pl-10 !pr-9 !py-2.5 !text-sm" />
+                        <button x-show="search.length > 0" @click="search = ''" aria-label="Clear search"
+                            class="absolute inset-y-0 right-2 my-auto h-7 w-7 grid place-items-center rounded-md text-[color:var(--text-3)] hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span x-show="isAdmin" class="hidden sm:inline-flex eyebrow !text-indigo-200 !border-indigo-400/40" title="Admin mode: feed controls enabled">Admin</span>
+                    <button x-show="isAdmin" @click="showFeedModal = true" class="btn btn-sm" title="Update M3U playlist or live token source">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i><span class="hidden lg:inline">Feed source</span>
+                    </button>
+                    <button @click="lockPortal()" class="btn btn-sm" title="Lock portal (passcode required)">
+                        <i data-lucide="lock" class="w-4 h-4"></i><span class="hidden sm:inline">Lock</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile navigation -->
+            <nav class="md:hidden container-x flex items-center gap-5 overflow-x-auto no-scrollbar pb-2" aria-label="Primary mobile">
+                <button @click="goHome(); selectedCategory = 'All'" class="nav-link shrink-0" :aria-current="currentView === 'home' && selectedCategory !== 'Favourites' ? 'page' : null">Explore</button>
+                <button @click="selectCategory('Favourites')" class="nav-link shrink-0" :aria-current="selectedCategory === 'Favourites' ? 'page' : null">Favourites <span class="font-mono text-[10px]" x-text="favouriteIds.length"></span></button>
+                <button @click="openVodPortal()" class="nav-link shrink-0 font-medium" :aria-current="currentView === 'vod' ? 'page' : null">
+                    <span class="text-amber-400">🎬</span> Movies & Series
+                </button>
+            </nav>
+        </header>
+
+        <!-- HOME -->
+        <main x-show="currentView === 'home'" class="flex-1 pb-20">
+
+            <section class="container-x pt-6 pb-6">
+                <div class="hero p-6 sm:p-10 lg:p-14 min-h-[420px] flex flex-col justify-end reveal" data-hero>
+                    <div class="max-w-3xl space-y-5">
+                        <span class="eyebrow"><span class="dot pulse"></span>Private family portal</span>
+                        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white">
+                            Every channel we watch, <span class="serif-accent grad-text text-[1.12em]">in one place.</span>
+                        </h1>
+                        <p class="text-sm sm:text-base text-[color:var(--text-2)] max-w-xl leading-relaxed">
+                            Live sports, news and movies in HD. Pick a channel and it starts playing. Save the ones you come back to.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button @click="openLiveStudio(activeChannel || featuredSpotlight)" class="btn btn-primary !px-5 !py-3.5">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                <span x-text="activeChannel ? `Resume ${activeChannel.name}` : 'Watch live now'"></span>
+                            </button>
+                            <button @click="selectCategory('Sports')" class="btn !px-5 !py-3.5">Browse sports channels</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 pt-5 border-t border-white/10 flex items-center gap-4 overflow-x-auto no-scrollbar">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)] whitespace-nowrap">Favourites</span>
+                        <template x-for="fav in favouriteList" :key="fav.id">
+                            <button @click="openLiveStudio(fav, true)" class="tv-focus chip shrink-0 !py-2">
+                                <img :src="fav.logo" :alt="''" class="w-5 h-5 rounded object-contain bg-black/40" />
+                                <span x-text="fav.name"></span>
+                                <span class="count" x-text="fav.quality"></span>
+                            </button>
+                        </template>
+                        <template x-if="favouriteList.length === 0">
+                            <span class="text-xs text-[color:var(--text-3)]">Nothing saved yet. Tap the heart on any channel.</span>
+                        </template>
+                    </div>
+                </div>
+
+                <button x-show="activeChannel" @click="currentView = 'player'" class="mt-3 chip reveal" style="--d:120ms" title="Return to the player">
+                    <span class="dot pulse"></span>
+                    <span class="text-[color:var(--text-3)]">Now playing</span>
+                    <span class="text-white truncate max-w-[220px]" x-text="activeChannel ? activeChannel.name : ''"></span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+            </section>
+
+            <!-- Categories -->
+            <section class="container-x py-3" aria-label="Categories">
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+                    <template x-for="cat in categories" :key="cat">
+                        <button @click="selectCategory(cat)" :aria-pressed="selectedCategory === cat" class="tv-focus chip">
+                            <span x-text="cat === 'All' ? 'All channels' : cat"></span>
+                            <span class="count" x-text="getCategoryCount(cat)"></span>
+                        </button>
+                    </template>
+                </div>
+            </section>
+
+            <!-- Channel grid -->
+            <section class="container-x pt-6">
+                <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-semibold text-white" x-text="selectedCategory === 'All' ? 'Live now' : selectedCategory"></h2>
+                        <p class="text-sm text-[color:var(--text-3)] mt-1">Select a channel to start watching.</p>
+                    </div>
+                    <span class="stat-num text-sm text-[color:var(--text-2)]"><span class="text-white" x-text="filteredChannels.length"></span> streams</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+                    <template x-for="ch in filteredChannels" :key="ch.id">
+                        <div @click="openLiveStudio(ch)" @keydown.enter="openLiveStudio(ch)" tabindex="0" role="button" :aria-label="`Watch ${ch.name}`" class="tv-focus channel-card group">
+                            <div class="flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-300"><span class="dot pulse"></span>Live</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-mono text-[10px] text-[color:var(--text-3)]" x-text="ch.quality.includes('1080') ? 'FHD' : 'HD'"></span>
+                                    <button @click.stop="toggleFavourite(ch.id)" class="h-8 w-8 grid place-items-center rounded-md hover:bg-white/10 transition-colors"
+                                        :aria-label="isFavourite(ch.id) ? `Remove ${ch.name} from favourites` : `Add ${ch.name} to favourites`" :aria-pressed="isFavourite(ch.id)">
+                                        <span :class="isFavourite(ch.id) ? 'text-rose-400 [&_svg]:fill-current' : 'text-[color:var(--text-3)]'"><i data-lucide="heart" class="w-4 h-4"></i></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="art">
+                                <img :src="ch.logo" :alt="ch.name" loading="lazy" />
+                                <div class="play"><div class="play-disc"><i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i></div></div>
+                            </div>
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="text-[13px] font-semibold text-white truncate" x-text="ch.name"></h3>
+                                    <span class="font-mono text-[10px] text-[color:var(--text-3)] shrink-0" x-text="ch.viewers"></span>
+                                </div>
+                                <p class="text-xs text-[color:var(--text-2)] truncate" x-text="getCurrentShow(ch)"></p>
+                                <div class="flex items-center justify-between font-mono text-[10px] text-[color:var(--text-3)]">
+                                    <span class="truncate" x-text="ch.category"></span>
+                                    <span x-text="getShowTimeSlot()"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <p x-show="filteredChannels.length === 0" class="py-16 text-center text-sm text-[color:var(--text-3)]">No channels match. Try another search or category.</p>
+                <p x-show="filteredChannels.length > 0" class="text-center py-10 text-xs text-[color:var(--text-3)] font-mono">
+                    Showing <span x-text="filteredChannels.length"></span> live channels
+                </p>
+            </section>
+        </main>
+
+        
+        <!-- MOVIES & WEB SERIES (VOD - NETMIRROR STYLE) -->
+        <main x-show="currentView === 'vod'" class="vod flex-1 pb-20">
+        <!-- VOD Sub-navigation tabs & instant search -->
+        <div class="vod-filters !sticky !top-0 !z-40 border-b border-white/10 bg-[#05060b]/90 backdrop-blur-md">
+            <div class="wrap" style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between">
+                <nav class="nav" aria-label="VOD Subnav" style="display:flex;gap:1.1rem;overflow-x:auto;scrollbar-width:none">
+                    <a href="#top" data-nav="home" class="on font-semibold">Home</a>
+                    <a href="#explore" data-go="movie">Movies</a>
+                    <a href="#explore" data-go="tv">TV Shows</a>
+                    <a href="#indian" data-nav="indian">Indian Cinema</a>
+                    <a href="#international" data-nav="international">International</a>
+                    <a href="#trending" data-nav="trending">Trending</a>
+                    <a href="#genres" data-nav="genres">Genres</a>
+                </nav>
+                <div class="search" role="search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="q" type="search" placeholder="Search title, actor, director..." aria-label="Search titles, actors and directors" autocomplete="off">
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Dynamic Hero Carousel -->
+        <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured titles"></section>
+
+        <div class="wrap">
+            <!-- NETFLIX SIGNATURE "CONTINUE WATCHING" ROW -->
+            <section x-show="continueWatchingList.length > 0" class="sec" style="padding-top:1.5rem">
+                <div class="sec__head">
+                    <div>
+                        <h2><span class="text-red-600 font-black mr-2">▶</span>Continue <em>Watching</em></h2>
+                        <p>Resume where you left off</p>
+                    </div>
+                    <div class="sec__tools">
+                        <button @click="clearContinueWatching()" class="btn">Clear history</button>
+                    </div>
+                </div>
+
+                <div class="vod-rail" style="padding-bottom:.8rem">
+                    <template x-for="item in continueWatchingList" :key="item.id">
+                        <div @click="resumeVodPlay(item)" @keydown.enter="resumeVodPlay(item)" tabindex="0" role="button"
+                            class="vod-card group relative" style="flex:0 0 clamp(180px, 20vw, 240px)">
+                            <div class="vod-card__poster" style="aspect-ratio:16/9;overflow:hidden">
+                                <img :src="item.backdrop_path ? ('https://image.tmdb.org/t/p/w500' + item.backdrop_path) : (item.poster_path ? ('https://image.tmdb.org/t/p/w500' + item.poster_path) : 'https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=400')"
+                                    :alt="item.title || item.name" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                                
+                                <div class="play" style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35)">
+                                    <div class="play-disc" style="width:38px;height:38px;border-radius:50%;background:#e50914;color:#fff;display:grid;place-items:center">
+                                        <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </div>
+                                </div>
+
+                                <button @click.stop="removeFromContinueWatching(item.id)"
+                                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/80 hover:bg-red-600 text-white flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                                    title="Remove from list">✕</button>
+                            </div>
+
+                            <div class="vod-progress" style="margin-top:4px">
+                                <i :style="'width: ' + Math.min(100, Math.max(5, item.progress_percent || 35)) + '%'"></i>
+                            </div>
+
+                            <div class="vod-card__title" x-text="item.title || item.name"></div>
+                            <div class="vod-card__sub" style="display:flex;justify-content:space-between">
+                                <span x-text="item.media_type === 'tv' ? 'S' + (item.season || 1) + ' E' + (item.episode || 1) : 'Movie'"></span>
+                                <span x-text="Math.round(item.progress_percent || 35) + '% watched'"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
+            <!-- Explore / Filter Panel (Type, Origin, Language, Year, Sort, Genre Chips) -->
+            <section class="sec" id="explore" hidden>
+                <div class="sec__head">
+                    <div><h2 id="exTitle">Explore</h2><p id="exSub"></p></div>
+                    <div class="sec__tools">
+                        <button class="btn" id="exClear">Clear filters</button>
+                        <button class="btn" id="exClose">Back to home</button>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="fgrid">
+                        <div>
+                            <label for="fType">Content type</label>
+                            <select id="fType" class="vod-select">
+                                <option value="all">All</option>
+                                <option value="movie">Movies</option>
+                                <option value="tv">TV shows</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="fOrigin">Origin</label>
+                            <select id="fOrigin" class="vod-select">
+                                <option value="all">All</option>
+                                <option value="in">Indian</option>
+                                <option value="intl">International</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="fLang">Language</label>
+                            <select id="fLang" class="vod-select"></select>
+                        </div>
+                        <div>
+                            <label>Release year</label>
+                            <div class="yrs">
+                                <input id="fFrom" class="vod-select" type="number" min="1900" max="2100" placeholder="From" aria-label="From year">
+                                <input id="fTo" class="vod-select" type="number" min="1900" max="2100" placeholder="To" aria-label="To year">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="fSort">Sort by</label>
+                            <select id="fSort" class="vod-select">
+                                <option value="popularity.desc">Most popular</option>
+                                <option value="vote_average.desc">Highest rated</option>
+                                <option value="date.desc">Newest first</option>
+                                <option value="alpha">A to Z</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label style="display:block;font:500 .66rem 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--vod-text-3);margin-bottom:.5rem">Genres (select several)</label>
+                    <div class="chips" id="fGenres"></div>
+                </div>
+                <div id="exPerson" style="margin-top:.8rem"></div>
+                <div class="vod-grid" id="exGrid" style="margin-top:1.2rem"></div>
+                <div class="status" id="exStatus" hidden></div>
+                <div class="more"><button class="btn" id="exMore" hidden>Load more</button></div>
+            </section>
+
+            <!-- Home Discovery Rails -->
+            <div id="home">
+                <section class="sec reveal" id="trending" data-load="trendingMovies"></section>
+                <section class="sec reveal" data-load="popularTv"></section>
+
+                <!-- Indian Cinema Band -->
+                <div class="band reveal" id="indian">
+                    <section class="sec">
+                        <div class="sec__head">
+                            <div>
+                                <h2>Indian <em>cinema</em></h2>
+                                <p>Country of origin is India. Choose language below.</p>
+                            </div>
+                            <div class="sec__tools">
+                                <div class="vod-seg" id="inType">
+                                    <button aria-pressed="true" data-v="movie">Movies</button>
+                                    <button aria-pressed="false" data-v="tv">Shows</button>
+                                </div>
+                                <button class="btn" id="inAll">View all</button>
+                            </div>
+                        </div>
+                        <div class="chips" id="inLang" style="margin-bottom:1rem"></div>
+                        <div class="railbox" id="inRail"></div>
+                    </section>
+                </div>
+
+                <!-- International Cinema Section -->
+                <div id="international" class="reveal">
+                    <section class="sec">
+                        <div class="sec__head">
+                            <div>
+                                <h2>International <em>cinema</em></h2>
+                                <p>Hollywood, Korean, Japanese, Chinese, Turkish, Spanish, European & more.</p>
+                            </div>
+                            <div class="sec__tools">
+                                <div class="vod-seg" id="ntType">
+                                    <button aria-pressed="true" data-v="movie">Movies</button>
+                                    <button aria-pressed="false" data-v="tv">Shows</button>
+                                </div>
+                                <button class="btn" id="ntAll">View all</button>
+                            </div>
+                        </div>
+                        <div class="chips" id="ntLang" style="margin-bottom:1rem"></div>
+                        <div class="railbox" id="ntRail"></div>
+                    </section>
+                </div>
+
+                <!-- Discover by Genre Grid -->
+                <section class="sec reveal" id="genres">
+                    <div class="sec__head">
+                        <div>
+                            <h2>Discover by <em>genre</em></h2>
+                            <p>Pick one or more genres. The recommendations update live.</p>
+                        </div>
+                        <div class="sec__tools">
+                            <div class="vod-seg" id="gType">
+                                <button aria-pressed="true" data-v="all">All</button>
+                                <button aria-pressed="false" data-v="movie">Movies</button>
+                                <button aria-pressed="false" data-v="tv">Shows</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="genres" id="gTiles"></div>
+                    <div class="railbox" id="gRail" style="margin-top:1.2rem"></div>
+                </section>
+
+                <div class="divider"></div>
+                <section class="sec reveal" data-load="latestMovies"></section>
+                <section class="sec reveal" data-load="latestTv"></section>
+                <section class="sec reveal" data-load="upcoming"></section>
+                <div class="divider"></div>
+                <section class="sec reveal" data-load="topMovies"></section>
+                <section class="sec reveal" data-load="topTv"></section>
+                <section class="sec reveal" data-load="topInMovies"></section>
+                <section class="sec reveal" data-load="topInTv"></section>
+                <section class="sec reveal" data-load="topIntl"></section>
+                <div class="divider"></div>
+                <section class="sec reveal" data-load="gems"></section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Details Dialog -->
+    <dialog id="dlg" aria-label="Title details"><div class="d" id="dBody"></div></dialog>
+
+        
+        
+        <!-- NETFLIX SIGNATURE THEATER (CLEAN FULLSCREEN THEATER WITH ZERO DUPLICATE CONTROLS) -->
+        <div x-show="showVodPlayerModal" x-cloak
+            class="fixed inset-0 z-50 bg-black text-white flex flex-col justify-between select-none overflow-hidden font-sans"
+            @mousemove="onNetflixMouseMove()"
+            @keydown.window.escape="closeVodPlayer()">
+
+            <!-- Primary Video Frame (Full Screen, Single Native Controls) -->
+            <div class="absolute inset-0 w-full h-full bg-black flex items-center justify-center">
+                <iframe x-ref="vodIframe" :src="currentVodEmbedUrl"
+                    class="w-full h-full border-0 pointer-events-auto"
+                    allowfullscreen="true"
+                    webkitallowfullscreen="true"
+                    mozallowfullscreen="true"
+                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+            </div>
+
+            <!-- Netflix Floating Top Bar (Fades out after 3 seconds of inactivity) -->
+            <div x-show="netflixUiVisible"
+                x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4"
+                class="relative z-40 w-full p-4 sm:p-6 bg-gradient-to-b from-black/95 via-black/50 to-transparent flex items-center justify-between pointer-events-auto">
+                
+                <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+                    <!-- Netflix Back Arrow -->
+                    <button @click="closeVodPlayer()" class="text-white hover:text-red-500 transition-colors p-1.5 rounded-full bg-black/40 hover:bg-black/80" title="Back to Browse">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                        </svg>
+                    </button>
+
+                    <!-- Title & Details -->
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-red-600 font-black tracking-widest text-xs uppercase">NETFLIX</span>
+                            <span class="text-zinc-500 text-xs">|</span>
+                            <span class="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-bold"
+                                x-text="activeVodItem?.media_type === 'tv' ? 'SERIES' : 'MOVIE'"></span>
+                        </div>
+                        <h2 class="text-base sm:text-xl font-bold tracking-tight text-white truncate"
+                            x-text="activeVodItem ? (activeVodItem.title || activeVodItem.name) : ''"></h2>
+                        <p x-show="activeVodItem?.media_type === 'tv'" class="text-xs text-zinc-400 font-medium truncate mt-0.5"
+                            x-text="`Season ${vodSelectedSeason}: Episode ${vodSelectedEpisode}`"></p>
+                    </div>
+                </div>
+
+                <!-- Right Quick Controls: Server Switcher & Episodes Drawer Toggle -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <!-- Server Switcher Pill -->
+                    <div class="relative flex items-center bg-zinc-900/90 border border-zinc-700/80 rounded-lg px-2.5 py-1">
+                        <span class="text-[11px] text-zinc-400 mr-2 font-mono">Server:</span>
+                        <select x-model="vodSelectedServer" @change="refreshVodIframe()"
+                            class="bg-transparent text-red-500 font-bold text-xs focus:outline-none cursor-pointer">
+                            <option value="0" class="bg-zinc-900 text-white">Server 1</option>
+                            <option value="1" class="bg-zinc-900 text-white">Server 2</option>
+                            <option value="2" class="bg-zinc-900 text-white">Server 3</option>
+                            <option value="3" class="bg-zinc-900 text-white">Server 4</option>
+                        </select>
+                    </div>
+
+                    <!-- Episodes Drawer Toggle for Series -->
+                    <button x-show="activeVodItem?.media_type === 'tv'"
+                        @click="showEpisodesDrawer = !showEpisodesDrawer"
+                        class="px-3 py-1.5 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-white text-xs font-semibold flex items-center gap-1.5"
+                        title="Select Episode">
+                        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+                        </svg>
+                        <span>Episodes</span>
+                    </button>
+
+                    <button @click="closeVodPlayer()" class="text-zinc-400 hover:text-white p-1.5 rounded-full bg-black/40 hover:bg-black/80" title="Close">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty bottom spacer so iframe gets 100% natural height without duplicate scrubbers -->
+            <div></div>
+
+            <!-- NETFLIX EPISODES DRAWER DIALOG (FOR SERIES) -->
+            <div x-show="showEpisodesDrawer && activeVodItem?.media_type === 'tv'" x-cloak
+                @click.outside="showEpisodesDrawer = false"
+                class="absolute right-4 sm:right-8 top-20 z-50 w-80 sm:w-96 bg-zinc-950/95 border border-zinc-700/80 rounded-xl p-4 shadow-2xl backdrop-blur-xl max-h-[70vh] flex flex-col">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-white">Episodes</span>
+                        <select x-model.number="vodSelectedSeason" @change="onSeasonChange()"
+                            class="bg-zinc-800 border border-zinc-700 text-red-500 text-xs font-bold rounded px-2 py-0.5 focus:outline-none">
+                            <template x-for="s in vodSeasons" :key="s.season_number">
+                                <option :value="s.season_number" x-text="s.name"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <button @click="showEpisodesDrawer = false" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+
+                <div class="overflow-y-auto space-y-1.5 flex-1 pr-1">
+                    <template x-for="ep in vodEpisodes" :key="ep">
+                        <button @click="selectVodEpisode(ep); showEpisodesDrawer = false"
+                            :class="vodSelectedEpisode === ep ? 'bg-red-600 text-white font-bold' : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300'"
+                            class="w-full text-left p-2.5 rounded-lg flex items-center justify-between transition-colors">
+                            <div class="flex items-center gap-3">
+                                <span class="font-mono text-xs opacity-75" x-text="`Ep ${ep}`"></span>
+                                <span class="text-xs font-medium" x-text="`Episode ${ep}`"></span>
+                            </div>
+                            <span x-show="vodSelectedEpisode === ep" class="text-white text-xs font-bold">Playing</span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- PLAYER -->
+        <main x-show="currentView === 'player'" class="flex-1 container-x w-full py-6">
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <button @click="goHome()" class="tv-focus btn btn-sm group">
+                    <i data-lucide="arrow-left" class="w-4 h-4 transition-transform group-hover:-translate-x-0.5"></i><span>Back to portal</span>
+                </button>
+                <p class="text-xs text-[color:var(--text-3)] min-w-0 truncate">
+                    Now streaming <span class="text-white font-medium ml-1" x-text="activeChannel ? activeChannel.name : ''"></span>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="relative w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.95)]">
+                        <div @mousemove="handlePlayerMouseMove()" class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden group/canvas">
+                            <div id="video-container" class="w-full h-full relative">
+                                <video id="video-player" class="w-full h-full object-contain" autoplay playsinline></video>
+                            </div>
+
+                            <div x-show="controlsVisible || isFullscreen"
+                                x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+                                class="absolute inset-y-0 inset-x-3 sm:inset-x-4 flex items-center justify-between pointer-events-none z-20">
+                                <button @click.stop="prevChannel()" title="Previous channel" aria-label="Previous channel"
+                                    class="pointer-events-auto glass btn !rounded-xl !px-3 !py-3 sm:!px-4 border-white/10">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i><span class="hidden md:inline font-mono text-[11px]">Prev</span>
+                                </button>
+                                <button @click.stop="nextChannel()" title="Next channel" aria-label="Next channel"
+                                    class="pointer-events-auto glass btn !rounded-xl !px-3 !py-3 sm:!px-4 border-white/10">
+                                    <span class="hidden md:inline font-mono text-[11px]">Next</span><i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+
+                            <div x-show="toastVisible"
+                                x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-3"
+                                role="status"
+                                class="absolute top-5 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-4 py-2.5 rounded-xl glass border border-white/15 flex items-center gap-3">
+                                <span class="dot pulse"></span>
+                                <div class="text-left">
+                                    <p class="text-[10px] uppercase font-mono text-[color:var(--text-3)] tracking-wider" x-text="launchedFromFavourites ? 'Favourites' : 'Live'"></p>
+                                    <h4 class="text-xs font-semibold text-white" x-text="toastMessage"></h4>
+                                </div>
+                            </div>
+
+                            <div x-show="loading" class="absolute inset-0 z-30 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-6" role="status">
+                                <div class="w-10 h-10 rounded-full border-2 border-white/15 border-t-indigo-300 animate-spin"></div>
+                                <p class="mt-4 text-xs font-mono text-[color:var(--text-2)]">Buffering live stream</p>
+                                <span class="text-sm text-white font-medium mt-1" x-text="activeChannel ? activeChannel.name : ''"></span>
+                            </div>
+
+                            <div x-show="playbackError && !loading"
+                                x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                                role="alert" class="absolute inset-0 z-30 bg-black/90 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center">
+                                <div class="max-w-md w-full p-6 panel border-rose-500/30 space-y-4">
+                                    <div class="w-12 h-12 mx-auto rounded-xl bg-rose-500/10 border border-rose-500/30 grid place-items-center text-rose-400"><i data-lucide="triangle-alert" class="w-6 h-6"></i></div>
+                                    <div class="space-y-1.5">
+                                        <span class="eyebrow !text-rose-300 !border-rose-500/30">Stream unavailable</span>
+                                        <h3 class="font-display text-base font-semibold text-white" x-text="playbackErrorMessage"></h3>
+                                        <p class="text-xs text-[color:var(--text-2)] font-mono leading-relaxed" x-text="playbackErrorDetails"></p>
+                                    </div>
+                                    <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2">
+                                        <button @click="retryStream()" class="btn btn-sm w-full sm:w-auto"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>Retry</button>
+                                        <button x-show="isAdmin" @click="loadSampleTestStream()" class="btn btn-sm btn-primary w-full sm:w-auto"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>Play test stream</button>
+                                        <button x-show="isAdmin" @click="showFeedModal = true" class="btn btn-sm w-full sm:w-auto"><i data-lucide="settings-2" class="w-3.5 h-3.5"></i>Feed settings</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 bg-[#0b0d15] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-4 min-w-0">
+                                <div class="w-12 h-12 rounded-xl bg-black/60 border border-white/10 p-2 grid place-items-center shrink-0">
+                                    <img :src="activeChannel ? activeChannel.logo : ''" :alt="''" class="w-full h-full object-contain" />
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h2 class="font-display text-base sm:text-lg font-semibold text-white truncate" x-text="activeChannel ? activeChannel.name : ''"></h2>
+                                        <span class="font-mono text-[10px] px-2 py-0.5 rounded-full border border-white/15 text-[color:var(--text-2)]" x-text="activeChannel ? activeChannel.quality : ''"></span>
+                                    </div>
+                                    <p class="text-xs text-[color:var(--text-3)] mt-1">
+                                        <span x-text="activeChannel ? activeChannel.category : ''"></span>
+                                        <span class="mx-1.5">·</span>
+                                        <span class="font-mono text-rose-300" x-text="activeChannel ? activeChannel.viewers + ' watching' : ''"></span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button @click="activeChannel && toggleFavourite(activeChannel.id)" class="btn btn-sm"
+                                    :aria-pressed="activeChannel && isFavourite(activeChannel.id)">
+                                    <span :class="activeChannel && isFavourite(activeChannel.id) ? 'text-rose-400 [&_svg]:fill-current' : ''"><i data-lucide="heart" class="w-4 h-4"></i></span>
+                                    <span x-text="activeChannel && isFavourite(activeChannel.id) ? 'Saved' : 'Add to favourites'"></span>
+                                </button>
+                                <button @click="togglePiP()" title="Mini player" class="btn btn-sm"><i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>Mini player</button>
+                                <button @click="retryStream()" class="btn btn-sm"><i data-lucide="rotate-cw" class="w-4 h-4"></i>Reload</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="lg:col-span-4 panel p-4 sm:p-5 flex flex-col h-[560px] lg:h-[640px]" aria-label="Channel drawer">
+                    <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
+                        <h3 class="font-display text-sm font-semibold text-white" x-text="launchedFromFavourites ? 'Favourite channels' : 'Channels'"></h3>
+                        <span class="text-xs font-mono text-[color:var(--text-3)]" x-text="`${drawerChannels.length} channels`"></span>
+                    </div>
+                    <div class="relative mb-3">
+                        <span class="absolute inset-y-0 left-3 flex items-center text-[color:var(--text-3)] pointer-events-none"><i data-lucide="search" class="w-3.5 h-3.5"></i></span>
+                        <input type="text" x-model="search" aria-label="Filter channels"
+                            :placeholder="launchedFromFavourites ? 'Filter favourites' : 'Filter channels'" class="field !pl-9 !py-2 !text-xs" />
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+                        <template x-for="ch in drawerChannels" :key="ch.id">
+                            <button @click="switchChannel(ch)" :aria-current="activeChannel && activeChannel.id === ch.id ? 'true' : null"
+                                :class="activeChannel && activeChannel.id === ch.id ? 'bg-white/[0.07] !border-indigo-300/50' : 'border-transparent hover:bg-white/[0.04]'"
+                                class="tv-focus w-full p-2.5 rounded-xl border text-left flex items-center gap-3 group transition-colors">
+                                <div class="w-10 h-10 rounded-lg bg-black/60 p-1 grid place-items-center shrink-0"><img :src="ch.logo" :alt="''" class="w-full h-full object-contain" /></div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-[13px] font-semibold text-white truncate" x-text="ch.name"></h4>
+                                    <p class="text-[11px] text-[color:var(--text-2)] truncate" x-text="getCurrentShow(ch)"></p>
+                                    <p class="text-[10px] text-[color:var(--text-3)] font-mono mt-0.5"><span x-text="ch.category"></span> · <span x-text="ch.quality"></span></p>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <footer class="border-t border-white/[0.07] mt-auto">
+            <div class="container-x py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[color:var(--text-3)]">
+                <p><span class="font-display font-semibold text-[color:var(--text)]">Prakhar<span class="grad-text">tv+</span></span> <span class="mx-1.5">·</span> Made for Prakhar Kumar Singh</p>
+                <p class="font-mono text-[11px]">ClearKey DRM · HLS and DASH playback</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Application Script Engine -->
+    <script>
+        function prakharTvPortal() {
+            return {
+                channels: window.PRELOADED_CHANNELS || window.CHANNELS_DATA || [],
+                activeChannel: null,
+                currentView: 'home', // 'home' | 'player'
+                launchedFromFavourites: false,
+                isFullscreen: false,
+                controlsVisible: true,
+                controlsTimeout: null,
+                toastMessage: '',
+                toastVisible: false,
+                toastTimeout: null,
+
+                // VOD (Movies & Series - NetMirror Style) State
+                
+                // Continue Watching State & Persistence
+                continueWatchingList: JSON.parse(localStorage.getItem('prakhar_continue_watching') || '[]'),
+                vodWatchStartTime: 0,
+
+                vodCategory: 'trending',
+                vodGridTitle: '🔥 Trending Across All OTTs',
+                vodItems: [],
+                vodLoading: false,
+                vodSearchQuery: '',
+                showVodPlayerModal: false,
+                netflixUiVisible: true,
+                netflixUiTimeout: null,
+                showAudioModal: false,
+                showEpisodesDrawer: false,
+                activeVodItem: null,
+                vodSelectedServer: 0,
+                vodSelectedSeason: 1,
+                vodSelectedEpisode: 1,
+                vodSeasons: [],
+                vodEpisodes: [1, 2, 3, 4, 5, 6, 7, 8],
+                currentVodEmbedUrl: '',
+
+                search: '',
+                selectedCategory: 'All',
+                categories: ['All', 'Favourites', 'Sports', 'Entertainment', 'Movies', 'Music', 'Kids', 'Infotainment'],
+                favouriteIds: JSON.parse(localStorage.getItem('prakhar_fav_channels') || '[]'),
+                loading: false,
+                playerInstance: null,
+                currentAuthQuery: '',
+                playbackError: false,
+                playbackErrorMessage: '',
+                playbackErrorDetails: '',
+                showFeedModal: false,
+                customFeedUrl: (() => {
+                    const s = localStorage.getItem('prakhar_custom_m3u_url');
+                    return (!s || s.includes('page.gd') || s.includes('shoebpl.php') || s.includes('premiumplugx'))
+                        ? 'https://jiobkl.ytzinadabaad.workers.dev/'
+                        : s;
+                })(),
+                syncingFeed: false,
+                feedSyncStatus: '',
+                feedSyncSuccess: false,
+                showErrorModal: false,
+                errorModalTitle: '',
+                errorModalBadge: '',
+                errorModalMessage: '',
+                errorModalDetails: '',
+                errorModalTip: '',
+                errorModalUrl: '',
+
+                // Dual-Access Passcode Gate:
+                // Family PIN: '2026' -> grants standard user view (clean TV, no sensitive buttons)
+                // Admin PIN: '2027' -> grants admin portal (unlocks Feed Source, Test Player, API controls, Sync)
+                pinHash: '158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab', // SHA-256('2026')
+                adminPinHash: '5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e', // SHA-256('2027')
+                isAdmin: localStorage.getItem('prakhar_admin_unlocked') === 'true',
+                pinInput: '',
+                pinError: false,
+                pinErrorMessage: '',
+                failedAttempts: parseInt(localStorage.getItem('prakhar_failed_attempts') || '0'),
+                lockoutUntil: parseInt(localStorage.getItem('prakhar_lockout_until') || '0'),
+                isLockedOut: false,
+                lockoutTimer: 0,
+                lockoutInterval: null,
+                isUnlocked: localStorage.getItem('prakhar_portal_unlocked') === 'true',
+
+                async sha256(str) {
+                    const buffer = new TextEncoder().encode(str);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                },
+
+                checkLockout() {
+                    const now = Date.now();
+                    if (this.lockoutUntil && now < this.lockoutUntil) {
+                        this.isLockedOut = true;
+                        this.lockoutTimer = Math.ceil((this.lockoutUntil - now) / 1000);
+                        this.pinError = true;
+                        this.pinErrorMessage = `Too many failed attempts. Try again in ${this.lockoutTimer}s.`;
+
+                        clearInterval(this.lockoutInterval);
+                        this.lockoutInterval = setInterval(() => {
+                            const remaining = Math.ceil((this.lockoutUntil - Date.now()) / 1000);
+                            if (remaining <= 0) {
+                                clearInterval(this.lockoutInterval);
+                                this.isLockedOut = false;
+                                this.pinError = false;
+                                this.failedAttempts = 0;
+                                localStorage.removeItem('prakhar_failed_attempts');
+                                localStorage.removeItem('prakhar_lockout_until');
+                            } else {
+                                this.lockoutTimer = remaining;
+                                this.pinErrorMessage = `Too many failed attempts. Try again in ${this.lockoutTimer}s.`;
+                            }
+                        }, 1000);
+                    } else {
+                        this.isLockedOut = false;
+                    }
+                },
+
+                async verifyPin() {
+                    if (this.isLockedOut) return;
+
+                    const hashedInput = await this.sha256(this.pinInput);
+
+                    if (hashedInput === this.adminPinHash) {
+                        // Admin Mode Unlocked
+                        this.isUnlocked = true;
+                        this.isAdmin = true;
+                        this.pinError = false;
+                        this.failedAttempts = 0;
+                        localStorage.removeItem('prakhar_failed_attempts');
+                        localStorage.removeItem('prakhar_lockout_until');
+                        localStorage.setItem('prakhar_admin_unlocked', 'true');
+                        const sessionData = {
+                            unlocked: true,
+                            isAdmin: true,
+                            expiresAt: Date.now() + (30 * 24 * 60 * 60 * 1000)
+                        };
+                        localStorage.setItem('prakhar_portal_unlocked', JSON.stringify(sessionData));
+                        this.showQuickToast('Welcome Admin — Full Control Panel Unlocked');
+                        this.pinInput = '';
+                    } else if (hashedInput === this.pinHash) {
+                        // Regular Family Member Unlocked (Clean View)
+                        this.isUnlocked = true;
+                        this.isAdmin = false;
+                        this.pinError = false;
+                        this.failedAttempts = 0;
+                        localStorage.removeItem('prakhar_failed_attempts');
+                        localStorage.removeItem('prakhar_lockout_until');
+                        localStorage.setItem('prakhar_admin_unlocked', 'false');
+                        const sessionData = {
+                            unlocked: true,
+                            isAdmin: false,
+                            expiresAt: Date.now() + (30 * 24 * 60 * 60 * 1000)
+                        };
+                        localStorage.setItem('prakhar_portal_unlocked', JSON.stringify(sessionData));
+                        this.pinInput = '';
+                    } else {
+                        this.failedAttempts++;
+                        localStorage.setItem('prakhar_failed_attempts', this.failedAttempts);
+
+                        if (this.failedAttempts >= 5) {
+                            // 5 failed attempts -> 15-minute brute-force lockout
+                            this.lockoutUntil = Date.now() + (15 * 60 * 1000);
+                            localStorage.setItem('prakhar_lockout_until', this.lockoutUntil);
+                            this.checkLockout();
+                        } else {
+                            this.pinError = true;
+                            this.pinErrorMessage = 'Incorrect Passcode. Try again.';
+                        }
+                        this.pinInput = '';
+                    }
+                },
+
+                lockPortal() {
+                    this.isUnlocked = false;
+                    this.isAdmin = false;
+                    this.pinInput = '';
+                    localStorage.removeItem('prakhar_portal_unlocked');
+                    localStorage.removeItem('prakhar_admin_unlocked');
+                    this.stopPlayer();
+                },
+
+                get featuredSpotlight() {
+                    return this.channels.find(c => c.name.toLowerCase().includes('star plus hd') || c.name.toLowerCase().includes('colors hd') || c.name.toLowerCase().includes('star sports')) || this.channels[0];
+                },
+
+                get favouriteList() {
+                    return this.channels.filter(c => this.favouriteIds.includes(String(c.id)));
+                },
+
+                isFavourite(id) {
+                    return this.favouriteIds.includes(String(id));
+                },
+
+                toggleFavourite(id) {
+                    const strId = String(id);
+                    if (this.favouriteIds.includes(strId)) {
+                        this.favouriteIds = this.favouriteIds.filter(x => x !== strId);
+                    } else {
+                        this.favouriteIds.push(strId);
+                    }
+                    localStorage.setItem('prakhar_fav_channels', JSON.stringify(this.favouriteIds));
+                },
+
+                get filteredChannels() {
+                    if (!this.channels || !Array.isArray(this.channels)) return [];
+                    return this.channels.filter(ch => {
+                        if (!ch) return false;
+                        let matchCat = true;
+                        if (this.selectedCategory === 'Favourites') {
+                            matchCat = this.isFavourite(ch.id);
+                        } else if (this.selectedCategory === 'Verified Streams') {
+                            matchCat = ch.is_verified === true || (ch.badge && ch.badge.includes('Verified')) || (ch.stream_url && ch.stream_url.includes('jiotvpllive'));
+                        } else if (this.selectedCategory && this.selectedCategory !== 'All') {
+                            matchCat = (ch.category || '').toLowerCase() === this.selectedCategory.toLowerCase();
+                        }
+                        const q = (this.search || '').trim().toLowerCase();
+                        const matchSearch = !q ||
+                            (ch.name || '').toLowerCase().includes(q) ||
+                            (ch.category || '').toLowerCase().includes(q);
+                        return matchCat && matchSearch;
+                    });
+                },
+
+                get drawerChannels() {
+                    if (!this.channels || !Array.isArray(this.channels)) return [];
+                    let list = this.channels;
+                    if (this.launchedFromFavourites && this.favouriteList.length > 0) {
+                        list = this.favouriteList;
+                    } else if (this.selectedCategory === 'Favourites') {
+                        list = this.favouriteList.length > 0 ? this.favouriteList : this.channels;
+                    } else if (this.selectedCategory === 'Verified Streams') {
+                        list = this.channels.filter(c => c.is_verified === true || (c.badge && c.badge.includes('Verified')) || (c.stream_url && c.stream_url.includes('jiotvpllive')));
+                    } else if (this.selectedCategory && this.selectedCategory !== 'All') {
+                        list = this.channels.filter(c => (c.category || '').toLowerCase() === this.selectedCategory.toLowerCase());
+                    }
+
+                    const q = (this.search || '').trim().toLowerCase();
+                    if (!q) return list;
+                    return list.filter(ch => (ch.name || '').toLowerCase().includes(q) || (ch.category || '').toLowerCase().includes(q));
+                },
+
+                getCategoryCount(cat) {
+                    if (cat === 'All') return this.channels.length;
+                    if (cat === 'Favourites') return this.favouriteIds.length;
+                    if (cat === 'Verified Streams') return this.channels.filter(c => c.is_verified === true || (c.badge && c.badge.includes('Verified')) || (c.stream_url && c.stream_url.includes('jiotvpllive'))).length;
+                    return this.channels.filter(c => c.category.toLowerCase() === cat.toLowerCase()).length;
+                },
+
+                // Dynamic EPG: Get real-time running show based on current time & channel category
+                getCurrentShow(channel) {
+                    if (!channel) return 'Live Broadcast';
+                    const name = (channel.name || '').toLowerCase();
+                    const cat = (channel.category || '').toLowerCase();
+                    const hour = new Date().getHours();
+
+                    // Specific channel patterns
+                    if (name.includes('aaj tak')) {
+                        if (hour >= 20 && hour < 22) return 'Black & White Special';
+                        if (hour >= 18 && hour < 20) return 'Dangal Debate';
+                        return 'Khabar Top 100 Live';
+                    }
+                    if (name.includes('zee news')) {
+                        if (hour >= 20 && hour < 22) return 'DNA: Daily News & Analysis';
+                        return 'Superfast 200 Live';
+                    }
+                    if (name.includes('abp')) {
+                        return hour >= 20 ? 'Master Stroke with Chitra' : 'Matrabhumi Live';
+                    }
+                    if (name.includes('india tv')) {
+                        return hour >= 21 ? 'Aap Ki Adalat Highlights' : 'Haqiqat Kya Hai';
+                    }
+                    if (name.includes('star sports') || name.includes('sony sports') || cat.includes('sports')) {
+                        if (name.includes('cricket') || name.includes('1')) return 'Live: Match Center Live & Highlights';
+                        if (name.includes('select') || name.includes('football')) return 'Premier League Live / Matchday Extra';
+                        return 'Super Saturday & Live Studio Analysis';
+                    }
+                    if (name.includes('cinema') || name.includes('movies') || name.includes('gold') || cat.includes('movies')) {
+                        if (name.includes('star gold')) return 'Blockbuster Movie: Mission Raniganj';
+                        if (name.includes('zee cinema')) return 'Maha Movie: Gadar 2';
+                        if (name.includes('sony max')) return 'Superhit: K.G.F Chapter 2';
+                        return 'Sunday Mega Premiere';
+                    }
+                    if (name.includes('sony') || name.includes('sab') || name.includes('colors') || name.includes('star plus') || cat.includes('entertainment')) {
+                        if (name.includes('sab')) return 'Taarak Mehta Ka Ooltah Chashmah';
+                        if (name.includes('sony entertainment') || name.includes('set')) return 'The Kapil Sharma Show Encore';
+                        if (name.includes('colors')) return 'Bigg Boss Unseen Live';
+                        if (name.includes('star plus')) return 'Anupamaa Mega Episode';
+                        return 'Prime Time Mega Drama';
+                    }
+                    if (name.includes('music') || name.includes('mtv') || name.includes('9xm') || cat.includes('music')) {
+                        return hour >= 20 ? 'Top 20 Chartbusters Tonight' : 'Non-Stop Hits & Beats';
+                    }
+                    if (name.includes('discovery') || name.includes('nat geo') || name.includes('history') || cat.includes('infotainment')) {
+                        return 'Secrets of the Earth & Wilderness';
+                    }
+                    if (cat.includes('kids') || name.includes('pogo') || name.includes('cartoon') || name.includes('hungama') || name.includes('nick')) {
+                        return 'Chhota Bheem & Shinchan Mega Hour';
+                    }
+                    if (cat.includes('devotional') || name.includes('aastha') || name.includes('sanskar')) {
+                        return 'Aarti Live & Bhajan Amrit';
+                    }
+
+                    return 'Live: ' + channel.name;
+                },
+
+
+                // ==================== VOD / NETMIRROR ENGINE ====================
+                
+                onNetflixMouseMove() {
+                    this.netflixUiVisible = true;
+                    clearTimeout(this.netflixUiTimeout);
+                    this.netflixUiTimeout = setTimeout(() => {
+                        if (!this.showAudioModal && !this.showEpisodesDrawer) {
+                            this.netflixUiVisible = false;
+                        }
+                    }, 4000);
+                },
+
+                toggleVodFullscreen() {
+                    const el = this.$refs.vodIframe;
+                    if (!document.fullscreenElement) {
+                        if (el && el.requestFullscreen) el.requestFullscreen();
+                        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+                    } else {
+                        if (document.exitFullscreen) document.exitFullscreen();
+                    }
+                },
+
+                
+                // Continue Watching Management
+                saveToContinueWatching(item, percent = 30) {
+                    if (!item) return;
+                    let list = this.continueWatchingList.filter(x => x.id !== item.id);
+                    const entry = {
+                        id: item.id,
+                        title: item.title || item.name,
+                        name: item.title || item.name,
+                        media_type: item.media_type || (item.name ? 'tv' : 'movie'),
+                        poster_path: item.poster_path || '',
+                        backdrop_path: item.backdrop_path || '',
+                        season: this.vodSelectedSeason || 1,
+                        episode: this.vodSelectedEpisode || 1,
+                        progress_percent: Math.min(95, Math.max(10, percent)),
+                        updated_at: Date.now()
+                    };
+                    list.unshift(entry);
+                    list = list.slice(0, 15); // keep latest 15
+                    this.continueWatchingList = list;
+                    localStorage.setItem('prakhar_continue_watching', JSON.stringify(list));
+                },
+
+                removeFromContinueWatching(id) {
+                    this.continueWatchingList = this.continueWatchingList.filter(x => x.id !== id);
+                    localStorage.setItem('prakhar_continue_watching', JSON.stringify(this.continueWatchingList));
+                },
+
+                clearContinueWatching() {
+                    this.continueWatchingList = [];
+                    localStorage.removeItem('prakhar_continue_watching');
+                },
+
+                resumeVodPlay(item) {
+                    if (item.media_type === 'tv') {
+                        this.vodSelectedSeason = item.season || 1;
+                        this.vodSelectedEpisode = item.episode || 1;
+                    }
+                    this.openVodPlayer(item);
+                },
+
+                initPlaybackProgressListener() {
+                    window.addEventListener('message', (event) => {
+                        try {
+                            const data = event.data;
+                            if (data && data.type === 'MEDIA_DATA' && data.data && this.activeVodItem) {
+                                const prog = data.data.progress;
+                                if (prog && prog.duration > 0 && prog.watched > 0) {
+                                    const percent = Math.round((prog.watched / prog.duration) * 100);
+                                    this.saveToContinueWatching(this.activeVodItem, percent);
+                                }
+                            }
+                        } catch(e) {}
+                    });
+                },
+
+                openVodPortal() {
+                    this.currentView = 'vod';
+                    this.stopPlayer();
+                    this.$nextTick(() => {
+                        if (window.initVodDiscovery) {
+                            window.initVodDiscovery();
+                        }
+                        if (window.lucide) {
+                            setTimeout(() => lucide.createIcons(), 100);
+                        }
+                    });
+                },
+
+                setVodCategory(cat) {
+                    this.vodCategory = cat;
+                    this.vodSearchQuery = '';
+                    if (cat === 'trending') this.vodGridTitle = '🔥 Trending Across All OTTs';
+                    else if (cat === 'movies') this.vodGridTitle = '🍿 Blockbuster Movies (Netflix, Prime, Hotstar)';
+                    else if (cat === 'tv') this.vodGridTitle = '📺 Popular Web Series & TV Shows';
+                    else if (cat === 'indian') this.vodGridTitle = '🇮🇳 Indian Specials & Hindi Web Series';
+                    this.fetchVodContent(cat);
+                },
+
+                async fetchVodContent(type) {
+                    this.vodLoading = true;
+                    const key = window.VOD_CONFIG ? window.VOD_CONFIG.TMDB_KEY : '4e44d9029b1270a757cddc766a1bcb63';
+                    let endpoint = `https://api.themoviedb.org/3/trending/all/day?api_key=${key}`;
+
+                    if (type === 'movies') {
+                        endpoint = `https://api.themoviedb.org/3/discover/movie?api_key=${key}&sort_by=popularity.desc&page=1`;
+                    } else if (type === 'tv') {
+                        endpoint = `https://api.themoviedb.org/3/discover/tv?api_key=${key}&sort_by=popularity.desc&page=1`;
+                    } else if (type === 'indian') {
+                        endpoint = `https://api.themoviedb.org/3/discover/tv?api_key=${key}&with_original_language=hi&sort_by=popularity.desc&page=1`;
+                    }
+
+                    try {
+                        const res = await fetch(endpoint);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const data = await res.json();
+                        let results = (data.results || []).filter(item => item.poster_path);
+                        if (type === 'movies') results.forEach(r => r.media_type = 'movie');
+                        if (type === 'tv' || type === 'indian') results.forEach(r => r.media_type = 'tv');
+                        this.vodItems = results;
+                    } catch (e) {
+                        console.warn('[VOD] Fetch error, using curated backup:', e);
+                        this.vodItems = this.getFallbackVodItems(type);
+                    } finally {
+                        this.vodLoading = false;
+                        if (window.lucide) {
+                            setTimeout(() => lucide.createIcons(), 100);
+                        }
+                    }
+                },
+
+                async searchVodMedia() {
+                    const q = (this.vodSearchQuery || '').trim();
+                    if (!q) return;
+                    this.vodLoading = true;
+                    this.vodGridTitle = `🔍 Search Results for "${q}"`;
+                    const key = window.VOD_CONFIG ? window.VOD_CONFIG.TMDB_KEY : '4e44d9029b1270a757cddc766a1bcb63';
+                    const endpoint = `https://api.themoviedb.org/3/search/multi?api_key=${key}&query=${encodeURIComponent(q)}`;
+
+                    try {
+                        const res = await fetch(endpoint);
+                        const data = await res.json();
+                        this.vodItems = (data.results || []).filter(item => item.poster_path && (item.media_type === 'movie' || item.media_type === 'tv'));
+                    } catch (e) {
+                        this.showQuickToast('Search error. Try again.');
+                    } finally {
+                        this.vodLoading = false;
+                        if (window.lucide) {
+                            setTimeout(() => lucide.createIcons(), 100);
+                        }
+                    }
+                },
+
+                async openVodPlayer(item) {
+                    if (!item.title && !item.name) {
+                        try {
+                            const key = window.VOD_CONFIG ? window.VOD_CONFIG.TMDB_KEY : '4e44d9029b1270a757cddc766a1bcb63';
+                            const res = await fetch(`https://api.themoviedb.org/3/${item.media_type || 'movie'}/${item.id}?api_key=${key}`);
+                            if (res.ok) {
+                                const d = await res.json();
+                                item.title = d.title || d.name || 'Untitled';
+                                item.name = d.name || d.title;
+                                item.poster_path = d.poster_path;
+                                item.backdrop_path = d.backdrop_path;
+                            }
+                        } catch (err) {}
+                    }
+                    this.activeVodItem = item;
+                    this.showVodPlayerModal = true;
+                    this.vodSelectedServer = 0;
+                    this.vodSelectedSeason = 1;
+                    this.vodSelectedEpisode = 1;
+
+                    if (item.media_type === 'tv') {
+                        await this.loadTvSeasons(item.id);
+                    }
+                    this.updateVodEmbedUrl();
+                    this.saveToContinueWatching(item, 15);
+                    if (window.lucide) {
+                        setTimeout(() => lucide.createIcons(), 100);
+                    }
+                },
+
+                async loadTvSeasons(tmdbId) {
+                    const key = window.VOD_CONFIG ? window.VOD_CONFIG.TMDB_KEY : '4e44d9029b1270a757cddc766a1bcb63';
+                    try {
+                        const res = await fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${key}`);
+                        const data = await res.json();
+                        const seasons = (data.seasons || []).filter(s => s.season_number > 0);
+                        this.vodSeasons = seasons.length > 0 ? seasons : [{ season_number: 1, name: 'Season 1', episode_count: 10 }];
+                        this.vodSelectedSeason = this.vodSeasons[0].season_number;
+                        this.updateEpisodeList(this.vodSeasons[0].episode_count || 8);
+                    } catch (e) {
+                        this.vodSeasons = [{ season_number: 1, name: 'Season 1', episode_count: 10 }];
+                        this.updateEpisodeList(10);
+                    }
+                },
+
+                onSeasonChange() {
+                    const s = this.vodSeasons.find(item => item.season_number === Number(this.vodSelectedSeason));
+                    this.updateEpisodeList(s ? (s.episode_count || 8) : 8);
+                    this.vodSelectedEpisode = 1;
+                    this.updateVodEmbedUrl();
+                },
+
+                updateEpisodeList(count) {
+                    const eps = [];
+                    const max = Math.min(count || 10, 40);
+                    for (let i = 1; i <= max; i++) eps.push(i);
+                    this.vodEpisodes = eps;
+                },
+
+                selectVodEpisode(ep) {
+                    this.vodSelectedEpisode = ep;
+                    this.updateVodEmbedUrl();
+                },
+
+                updateVodEmbedUrl() {
+                    if (!this.activeVodItem) return;
+                    const id = this.activeVodItem.id;
+                    const isTv = this.activeVodItem.media_type === 'tv';
+                    const serverIdx = Number(this.vodSelectedServer) || 0;
+                    const servers = window.VOD_CONFIG ? window.VOD_CONFIG.SERVERS : [];
+                    const srv = servers[serverIdx] || servers[0];
+
+                    if (!srv) {
+                        this.currentVodEmbedUrl = isTv
+                            ? `https://vidlink.pro/tv/${id}/${this.vodSelectedSeason}/${this.vodSelectedEpisode}?autoplay=true`
+                            : `https://vidlink.pro/movie/${id}?autoplay=true`;
+                        return;
+                    }
+
+                    this.currentVodEmbedUrl = isTv
+                        ? srv.tv(id, this.vodSelectedSeason, this.vodSelectedEpisode)
+                        : srv.movie(id);
+                },
+
+                refreshVodIframe() {
+                    this.updateVodEmbedUrl();
+                },
+
+                closeVodPlayer() {
+                    this.showVodPlayerModal = false;
+                    this.currentVodEmbedUrl = '';
+                },
+
+                openExternalVodLink() {
+                    if (this.currentVodEmbedUrl) {
+                        window.open(this.currentVodEmbedUrl, '_blank');
+                    }
+                },
+
+                getFallbackVodItems(type) {
+                    return [
+                        { id: 84105, media_type: 'tv', name: 'Mirzapur', title: 'Mirzapur', vote_average: 8.4, release_date: '2024', poster_path: '/gW2bQyR87cM4u2hU8KzOaUaQJjC.jpg' },
+                        { id: 66732, media_type: 'tv', name: 'Stranger Things', title: 'Stranger Things', vote_average: 8.6, release_date: '2022', poster_path: '/49WJfeN0moxb9IPfGn8AIqMGskD.jpg' },
+                        { id: 533535, media_type: 'movie', title: 'Deadpool & Wolverine', name: 'Deadpool & Wolverine', vote_average: 7.7, release_date: '2024', poster_path: '/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg' },
+                        { id: 94605, media_type: 'tv', name: 'Arcane', title: 'Arcane', vote_average: 9.0, release_date: '2024', poster_path: '/fqldf2t8ztc9aiwn3k6mlX3tvRT.jpg' },
+                        { id: 1022789, media_type: 'movie', title: 'Inside Out 2', name: 'Inside Out 2', vote_average: 7.6, release_date: '2024', poster_path: '/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg' }
+                    ];
+                },
+
+                getShowTimeSlot() {
+                    const now = new Date();
+                    const curHour = now.getHours();
+                    const nextHour = (curHour + 1) % 24;
+                    const formatHour = (h) => {
+                        const ampm = h >= 12 ? 'PM' : 'AM';
+                        const hr = h % 12 || 12;
+                        return `${hr}:00 ${ampm}`;
+                    };
+                    return `${formatHour(curHour)} - ${formatHour(nextHour)}`;
+                },
+
+                async initApp() {
+                    // Wipe out any stale or dead 11/19 feeds from localStorage
+                    const savedUrl = localStorage.getItem('prakhar_custom_m3u_url');
+                    if (savedUrl && (savedUrl.includes('page.gd') || savedUrl.includes('shoebpl.php') || savedUrl.includes('premiumplugx'))) {
+                        localStorage.removeItem('prakhar_custom_m3u_url');
+                        localStorage.removeItem('prakhar_custom_channels');
+                    }
+                    this.customFeedUrl = 'https://jiobkl.ytzinadabaad.workers.dev/';
+                    this.channels = window.PRELOADED_CHANNELS || window.CHANNELS_DATA || [];
+
+                    // Check if stored session is expired
+                    const storedSession = localStorage.getItem('prakhar_portal_unlocked');
+                    if (storedSession) {
+                        try {
+                            const parsed = JSON.parse(storedSession);
+                            if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
+                                this.lockPortal();
+                            } else {
+                                this.isUnlocked = parsed.unlocked === true;
+                                this.isAdmin = parsed.isAdmin === true || localStorage.getItem('prakhar_admin_unlocked') === 'true';
+                            }
+                        } catch (e) {
+                            this.isUnlocked = storedSession === 'true';
+                            this.isAdmin = localStorage.getItem('prakhar_admin_unlocked') === 'true';
+                        }
+                    } else {
+                        this.isUnlocked = false;
+                        this.isAdmin = false;
+                    }
+
+                    // Check brute-force lockout on boot
+                    this.checkLockout();
+
+                    // Anti-Inspection / Anti-Scraping Guards
+                    this.initAntiInspectGuards();
+
+                    // Extract all unique categories dynamically
+                    if (this.channels.length > 0) {
+                        const cats = new Set(['All', 'Verified Streams', 'Favourites']);
+                        this.channels.forEach(c => { if (c.category) cats.add(c.category); });
+                        this.categories = Array.from(cats);
+                    }
+
+                    // Background auto-refresh tokens proactively every 5 minutes
+                    this.checkAndRefreshLiveTokens();
+                    setInterval(() => { this.checkAndRefreshLiveTokens(); }, 5 * 60 * 1000);
+                    this.initPlaybackProgressListener();
+
+                    // Track Fullscreen state changes (ESC, browser fullscreen toggle)
+                    document.addEventListener('fullscreenchange', () => {
+                        this.isFullscreen = !!document.fullscreenElement;
+                        this.controlsVisible = true;
+                    });
+                    document.addEventListener('webkitfullscreenchange', () => {
+                        this.isFullscreen = !!document.webkitFullscreenElement;
+                        this.controlsVisible = true;
+                    });
+                },
+
+                async fetchPlaylistText(url) {
+                    // Try direct fetch first
+                    try {
+                        const res = await fetch(url);
+                        if (res.ok) {
+                            const text = await res.text();
+                            if (text && (text.includes('#EXTINF') || text.includes('#EXTM3U'))) {
+                                return text;
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('[Fetch] Direct fetch failed (CORS/Network), attempting proxy fallback...', e.message);
+                    }
+
+                    // CORS & Proxy fallbacks
+                    const proxyEndpoints = [
+                        `/api/proxy?url=${encodeURIComponent(url)}`,
+                        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+                        `https://corsproxy.io/?${encodeURIComponent(url)}`,
+                        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+                    ];
+
+                    for (const proxyUrl of proxyEndpoints) {
+                        try {
+                            const pRes = await fetch(proxyUrl);
+                            if (pRes.ok) {
+                                const pText = await pRes.text();
+                                if (pText && (pText.includes('#EXTINF') || pText.includes('#EXTM3U'))) {
+                                    return pText;
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('[Fetch] Proxy attempt failed:', proxyUrl, err.message);
+                        }
+                    }
+
+                    throw new Error('Failed to fetch: Host blocked direct access (CORS / anti-bot protection).');
+                },
+
+                async checkAndRefreshLiveTokens(force = false) {
+                    try {
+                        const sonyCh = this.channels.find(c => c.stream_url && c.stream_url.includes('dishmt.slivcdn.com'));
+                        const url = sonyCh ? decodeURIComponent(sonyCh.stream_url) : '';
+                        const match = url.match(/exp=(\d+)/);
+                        const expTime = match ? parseInt(match[1]) : 0;
+                        const now = Math.floor(Date.now() / 1000);
+
+                        // If token expired, expiring in 45 mins, or forced
+                        if (force || !expTime || now >= (expTime - 2700)) {
+                            console.log('[Token Auto-Refresher] Token near expiry or expired (' + expTime + '), fetching live token...');
+                            const proxies = [
+                                'https://jaishreeramji.lovable.app/api/public/proxy?u=',
+                                'https://api.allorigins.win/raw?url=',
+                                'https://corsproxy.io/?'
+                            ];
+                            const sourceUrl = 'https://premiumplugx.com/sony2/playlist.php?m3u';
+
+                            let freshToken = null;
+                            for (const p of proxies) {
+                                try {
+                                    const res = await fetch(p + encodeURIComponent(sourceUrl));
+                                    if (res.ok) {
+                                        const text = await res.text();
+                                        const m = text.match(/hdnea=exp=(\d+)[^\s\r\n"']+/);
+                                        if (m) {
+                                            freshToken = m[0];
+                                            break;
+                                        }
+                                    }
+                                } catch (err) {}
+                            }
+
+                            if (freshToken) {
+                                console.log('[Token Auto-Refresher] Live token obtained successfully:', freshToken.slice(0, 40));
+                                this.channels.forEach(ch => {
+                                    if (ch.stream_url && ch.stream_url.includes('dishmt.slivcdn.com')) {
+                                        let dec = decodeURIComponent(ch.stream_url);
+                                        dec = dec.replace(/hdnea=exp=\d+[^&"'\s]*/, freshToken);
+                                        const rawUrl = dec.includes('proxy?u=') ? dec.split('proxy?u=')[1] : dec;
+                                        ch.stream_url = 'https://jaishreeramji.lovable.app/api/public/proxy?u=' + encodeURIComponent(rawUrl);
+                                    }
+                                });
+                                if (this.activeChannel && this.activeChannel.stream_url && this.activeChannel.stream_url.includes('dishmt.slivcdn.com')) {
+                                    const refreshed = this.channels.find(c => c.id === this.activeChannel.id);
+                                    if (refreshed) this.activeChannel = refreshed;
+                                }
+                                try {
+                                    localStorage.setItem('prakhar_channels_cache', JSON.stringify(this.channels));
+                                } catch (e) {}
+                                return true;
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('[Token Auto-Refresher] Error during token sync:', e);
+                    }
+                    return false;
+                },
+
+                async syncCustomFeed() {
+                    const targetUrl = this.customFeedUrl.trim();
+                    if (!targetUrl) {
+                        this.feedSyncStatus = 'Please enter a valid M3U or stream feed URL.';
+                        this.feedSyncSuccess = false;
+                        return;
+                    }
+                    this.syncingFeed = true;
+                    this.feedSyncStatus = 'Connecting to feed endpoint...';
+                    try {
+                        const text = await this.fetchPlaylistText(targetUrl);
+
+                        // Detect anti-bot protection challenge (e.g. InfinityFree aes.js or Cloudflare)
+                        if (text.includes('aes.js') || text.includes('__test=') || text.includes('slowAES') || (text.includes('<html') && !text.includes('#EXTINF') && !text.includes('#EXTM3U'))) {
+                            const isAntiBot = text.includes('aes.js') || text.includes('slowAES') || text.includes('__test=');
+                            const challengeType = isAntiBot ? 'Anti-Bot Cookie Challenge (InfinityFree / iFastNet)' : 'Non-M3U HTML Webpage';
+
+                            this.triggerErrorPopup({
+                                title: isAntiBot ? 'Host Anti-Bot Check Detected' : 'Invalid API Response Format',
+                                badge: isAntiBot ? 'Anti-Bot Protected (aes.js)' : 'HTML Received',
+                                message: `The feed at "${targetUrl}" returned an HTML webpage instead of a raw M3U stream playlist.`,
+                                details: `${challengeType}: Free hosting domains (like page.gd / InfinityFree) protect web scripts with an automatic browser test (aes.js) that blocks client-side fetch requests.`,
+                                tip: 'To resolve this: Open the API link directly in your browser tab once to pass the test, or host the playlist on a direct CORS-friendly host (like GitHub raw, Render, or a VPS proxy).',
+                                url: targetUrl
+                            });
+                            throw new Error(isAntiBot ? 'Blocked by host anti-bot protection (aes.js)' : 'Feed returned HTML webpage instead of M3U stream list');
+                        }
+
+                        const fresh = this.parseRawM3u(text);
+                        if (!fresh || fresh.length === 0) {
+                            throw new Error('No valid channels found in the playlist feed.');
+                        }
+                        this.channels = fresh;
+                        localStorage.setItem('prakhar_custom_m3u_url', targetUrl);
+                        localStorage.setItem('prakhar_custom_channels', JSON.stringify(fresh));
+
+                        // Extract categories
+                        const cats = new Set(['All', 'Favourites']);
+                        this.channels.forEach(c => { if (c.category) cats.add(c.category); });
+                        this.categories = Array.from(cats);
+
+                        this.feedSyncSuccess = true;
+                        this.feedSyncStatus = `Success! Updated ${fresh.length} channels from feed.`;
+                        this.showQuickToast(`Synced ${fresh.length} channels from API`);
+                        if (this.activeChannel) {
+                            const refreshed = this.channels.find(c => c.id === this.activeChannel.id) || this.channels[0];
+                            this.activeChannel = refreshed;
+                            if (this.currentView === 'player') {
+                                this.loadStream(this.activeChannel);
+                            }
+                        }
+                    } catch (e) {
+                        this.feedSyncSuccess = false;
+                        this.feedSyncStatus = `Sync failed: ${e.message}`;
+                    } finally {
+                        this.syncingFeed = false;
+                    }
+                },
+
+                triggerErrorPopup({ title, badge, message, details, tip, url }) {
+                    this.errorModalTitle = title || 'Playback / Stream Notice';
+                    this.errorModalBadge = badge || 'Stream Error';
+                    this.errorModalMessage = message || 'An unexpected error occurred.';
+                    this.errorModalDetails = details || '';
+                    this.errorModalTip = tip || '';
+                    this.errorModalUrl = url || '';
+                    this.showErrorModal = true;
+                },
+
+                resetToDefaultFeed() {
+                    localStorage.removeItem('prakhar_custom_m3u_url');
+                    localStorage.removeItem('prakhar_custom_channels');
+                    this.customFeedUrl = 'https://jiobkl.ytzinadabaad.workers.dev/';
+                    this.channels = window.PRELOADED_CHANNELS || window.CHANNELS_DATA || [];
+                    this.feedSyncStatus = 'Reset to default live working worker feed.';
+                    this.feedSyncSuccess = true;
+                },
+
+                loadSampleTestStream() {
+                    const testChannel = {
+                        id: 'test-verification-stream',
+                        name: '★ Verification Test Stream',
+                        category: 'Test',
+                        logo: 'https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=160&auto=format&fit=crop&q=80',
+                        stream_url: 'https://storage.googleapis.com/shaka-demo-assets/angel-one-clearkey/dash.mpd',
+                        clear_keys: {
+                            '4d1e308c332c4584b27cb0f49d214643': '84a5da671f65c92c55d045a58572b8c9'
+                        },
+                        current_show: 'DASH ClearKey Live Player Verification',
+                        show_time: '24/7 Test Stream',
+                        progress_percent: 100,
+                        quality: '1080p Full HD',
+                        language: 'English',
+                        viewers: 'Verified',
+                        badge: 'Test Stream'
+                    };
+                    this.activeChannel = testChannel;
+                    this.playbackError = false;
+                    this.showQuickToast('Playing Verification Test Stream');
+                    this.loadStream(testChannel);
+                },
+
+                handleShakaError(err) {
+                    this.playbackError = true;
+                    const url = this.activeChannel?.stream_url || '';
+                    const expMatch = url.match(/exp=(\d+)/);
+                    const now = Math.floor(Date.now() / 1000);
+
+                    if (expMatch && parseInt(expMatch[1]) < now) {
+                        const expiredDate = new Date(parseInt(expMatch[1]) * 1000).toLocaleString();
+                        this.playbackErrorMessage = 'Stream Security Token Expired (HTTP 403)';
+                        this.playbackErrorDetails = `The CDN access token for "${this.activeChannel?.name || 'this channel'}" expired on ${expiredDate}.`;
+                        this.triggerErrorPopup({
+                            title: 'Stream Security Token Expired',
+                            badge: 'HTTP 403 Forbidden',
+                            message: `The live security token for "${this.activeChannel?.name || 'this channel'}" has expired.`,
+                            details: `JioTV Akamai token expiry: ${expiredDate}. Security tokens must be renewed through an active playlist feed.`,
+                            tip: 'Update or re-sync your API feed URL in "Feed Source" to obtain fresh tokens, or verify your stream provider.',
+                            url: this.customFeedUrl
+                        });
+                    } else if (err && (err.code === 1001 || err.code === 1002 || (err.message && (err.message.includes('403') || err.message.includes('1001'))))) {
+                        if (!this._tokenRefreshing) {
+                            this._tokenRefreshing = true;
+                            console.log('[Auto-Recovery] Shaka error 1001/1002 encountered. Refreshing live token and re-trying stream...');
+                            this.checkAndRefreshLiveTokens(true).then((success) => {
+                                this._tokenRefreshing = false;
+                                if (success && this.activeChannel) {
+                                    this.playbackError = false;
+                                    this.loadStream(this.activeChannel);
+                                    return;
+                                }
+                            }).catch(() => { this._tokenRefreshing = false; });
+                        }
+
+                        this.playbackErrorMessage = 'Access Forbidden / Token Expired';
+                        this.playbackErrorDetails = 'Refreshing security tokens automatically... retry in 2 seconds.';
+                        this.triggerErrorPopup({
+                            title: 'Stream Token Re-authenticating',
+                            badge: 'Auto Token Refresh',
+                            message: `Re-authenticating "${this.activeChannel?.name || 'this channel'}" with live broadcaster.`,
+                            details: `Stream token was renewed. Tap "Play test stream" or Retry to resume.`,
+                            tip: 'The stream is re-authorizing live. It will auto-resume in 2 seconds.',
+                            url: this.customFeedUrl
+                        });
+                    } else if (err && err.code === 6001) {
+                        this.playbackErrorMessage = 'DRM Decryption Notice (Code 6001)';
+                        this.playbackErrorDetails = `ClearKey EME Error: Browser Encrypted Media Extensions (EME) require a secure origin (https:// or http://localhost) to enable hardware ClearKey decryption, or this channel uses HEVC video.`;
+                        this.triggerErrorPopup({
+                            title: 'DRM Decryption Notice (Code 6001)',
+                            badge: 'EME / ClearKey Restriction',
+                            message: `Unable to initialize DRM decryption for "${this.activeChannel?.name || 'this channel'}".`,
+                            details: `Error 6001 (DRM.FAILED_TO_GENERATE_LICENSE_REQUEST). In modern browsers (Chrome/Edge), ClearKey DRM APIs are restricted on 'file://' URLs and require 'http://localhost' or 'https://'.`,
+                            tip: 'Tip: Run a simple local server (like Live Server or `npx serve .`) and open http://localhost:PORT/index.html to give Chrome full DRM permissions.',
+                            url: url
+                        });
+                    } else {
+                        const codeStr = err && err.code ? ` (Code ${err.code})` : '';
+                        this.playbackErrorMessage = `Stream Playback Failed${codeStr}`;
+                        this.playbackErrorDetails = err && err.message ? err.message : (err && err.code ? `Shaka Player internal code ${err.code} (${err.category || 'MEDIA'})` : 'The stream server could not be reached or is currently offline.');
+                        this.triggerErrorPopup({
+                            title: `Stream Playback Failed${codeStr}`,
+                            badge: 'Stream Offline / DRM Check',
+                            message: `Unable to connect to "${this.activeChannel?.name || 'stream'}" right now.`,
+                            details: err && err.message ? err.message : (err && err.code ? `Shaka Player internal code ${err.code}` : 'Connection timed out or stream offline.'),
+                            tip: 'Try reloading the stream, testing player integrity with the verification stream, or checking your API feed.',
+                            url: url
+                        });
+                    }
+                },
+
+                parseRawM3u(text) {
+                    const list = [];
+                    const items = text.split('#EXTINF:-1');
+                    items.shift();
+
+                    items.forEach((item, idx) => {
+                        const lines = item.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                        if (!lines.length) return;
+
+                        const infoLine = lines[0];
+                        const idMatch = infoLine.match(/tvg-id="([^"]*)"/);
+                        const nameMatch = infoLine.match(/tvg-name="([^"]*)"/);
+                        const logoMatch = infoLine.match(/tvg-logo="([^"]*)"/);
+                        const groupMatch = infoLine.match(/group-title="([^"]*)"/);
+
+                        let name = nameMatch ? nameMatch[1] : '';
+                        if (!name && infoLine.includes(',')) name = infoLine.split(',').pop().trim();
+                        if (!name) name = `Channel ${idx + 1}`;
+
+                        let streamUrl = '';
+                        let licenseKeyRaw = '';
+                        let licenseServerUrl = '';
+                        let authCookie = '';
+
+                        for (let i = 1; i < lines.length; i++) {
+                            const line = lines[i];
+                            if (line.startsWith('http://') || line.startsWith('https://')) {
+                                streamUrl = line;
+                            } else if (line.includes('license_key=')) {
+                                const val = line.split('license_key=')[1]?.trim() || '';
+                                if (val.startsWith('http://') || val.startsWith('https://')) {
+                                    licenseServerUrl = val;
+                                } else {
+                                    licenseKeyRaw = val;
+                                }
+                            } else if (line.startsWith('#EXTHTTP:')) {
+                                try {
+                                    const meta = JSON.parse(line.replace('#EXTHTTP:', ''));
+                                    if (meta.cookie && meta.cookie.includes('__hdnea__=')) {
+                                        authCookie = meta.cookie.split('__hdnea__=')[1];
+                                    }
+                                } catch(e) {}
+                            }
+                        }
+
+                        if (!streamUrl) return;
+                        if (authCookie && !streamUrl.includes('__hdnea__=')) {
+                            const sep = streamUrl.includes('?') ? '&' : '?';
+                            streamUrl = streamUrl + sep + '__hdnea__=' + authCookie;
+                        }
+
+                        const clearKeys = {};
+                        if (licenseKeyRaw) {
+                            licenseKeyRaw.split(',').forEach(pair => {
+                                const kv = pair.split(':');
+                                if (kv.length === 2 && kv[0] && kv[1]) {
+                                    const rawKid = kv[0].trim().replace(/-/g, '').toLowerCase();
+                                    const rawKey = kv[1].trim().replace(/-/g, '').toLowerCase();
+                                    if (rawKid.length === 32 && rawKey.length === 32) {
+                                        clearKeys[rawKid] = rawKey;
+                                    }
+                                }
+                            });
+                        }
+
+                        list.push({
+                            id: idMatch ? idMatch[1] : String(idx + 1),
+                            name: name,
+                            category: groupMatch ? groupMatch[1] : 'Entertainment',
+                            logo: logoMatch ? logoMatch[1] : 'https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=160&auto=format&fit=crop&q=80',
+                            stream_url: streamUrl,
+                            license_server_url: licenseServerUrl,
+                            clear_keys: clearKeys,
+                            current_show: 'Live: ' + name,
+                            show_time: '24/7 Live Stream',
+                            progress_percent: 60,
+                            quality: name.toLowerCase().includes('hd') ? '1080p Full HD' : '720p HD',
+                            language: 'Hindi / Multi',
+                            viewers: Math.floor(Math.random() * 800 + 100) + 'K',
+                            badge: name.toLowerCase().includes('hd') ? 'HD Live' : 'Live'
+                        });
+                    });
+
+                    return list;
+                },
+
+                initAntiInspectGuards() {
+                    // 1. Disable Right Click Context Menu
+                    document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                    // 2. Block DevTools keyboard shortcuts (F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U)
+                    document.addEventListener('keydown', (e) => {
+                        if (
+                            e.key === 'F12' ||
+                            (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) ||
+                            (e.ctrlKey && (e.key === 'U' || e.key === 'u'))
+                        ) {
+                            e.preventDefault();
+                            return false;
+                        }
+
+                        // 3. Android TV / Smart TV Remote & Keyboard Controls (Only when player view is active)
+                        if (this.currentView === 'player' && !this.loading) {
+                            // Back button on TV Remote returns to home
+                            if (e.key === 'Back' || e.key === 'Escape' || e.keyCode === 10009 || e.keyCode === 27) {
+                                if (!document.fullscreenElement) {
+                                    this.goHome();
+                                    return;
+                                }
+                            }
+
+                            // Channel UP / Next: TV ChannelUp (code 166), PageDown, ArrowRight, ArrowDown, MediaTrackNext
+                            if (e.key === 'ChannelUp' || e.keyCode === 166 || e.key === 'PageDown' || e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'MediaTrackNext') {
+                                e.preventDefault();
+                                this.nextChannel();
+                            }
+                            // Channel DOWN / Prev: TV ChannelDown (code 167), PageUp, ArrowLeft, ArrowUp, MediaTrackPrevious
+                            else if (e.key === 'ChannelDown' || e.keyCode === 167 || e.key === 'PageUp' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'MediaTrackPrevious') {
+                                e.preventDefault();
+                                this.prevChannel();
+                            }
+                        }
+                    });
+                },
+
+                goHome() {
+                    this.currentView = 'home';
+                    this.stopPlayer();
+                },
+
+                selectCategory(cat) {
+                    this.selectedCategory = cat;
+                    this.goHome();
+                },
+
+                async openLiveStudio(channel, fromFavourites = false) {
+                    this.currentView = 'player';
+                    this.activeChannel = channel || this.channels[0];
+                    this.launchedFromFavourites = fromFavourites || (this.selectedCategory === 'Favourites');
+                    await this.$nextTick();
+                    await this.initPlayer();
+                    await this.loadStream(this.activeChannel);
+                },
+
+                async switchChannel(channel) {
+                    if (this.activeChannel && this.activeChannel.id === channel.id) return;
+                    this.activeChannel = channel;
+                    this.showQuickToast(channel.name);
+                    await this.loadStream(channel);
+                },
+
+                showQuickToast(msg) {
+                    this.toastMessage = msg;
+                    this.toastVisible = true;
+                    clearTimeout(this.toastTimeout);
+                    this.toastTimeout = setTimeout(() => {
+                        this.toastVisible = false;
+                    }, 2500);
+                },
+
+                handlePlayerMouseMove() {
+                    this.controlsVisible = true;
+                    clearTimeout(this.controlsTimeout);
+                    this.controlsTimeout = setTimeout(() => {
+                        this.controlsVisible = false;
+                    }, 3000);
+                },
+
+                nextChannel() {
+                    const list = this.drawerChannels;
+                    if (!list || list.length === 0) return;
+                    const currentIndex = list.findIndex(c => c.id === this.activeChannel?.id);
+                    let nextIndex = 0;
+                    if (currentIndex !== -1) {
+                        nextIndex = (currentIndex + 1) % list.length;
+                    }
+                    this.switchChannel(list[nextIndex]);
+                },
+
+                prevChannel() {
+                    const list = this.drawerChannels;
+                    if (!list || list.length === 0) return;
+                    const currentIndex = list.findIndex(c => c.id === this.activeChannel?.id);
+                    let prevIndex = list.length - 1;
+                    if (currentIndex !== -1) {
+                        prevIndex = (currentIndex - 1 + list.length) % list.length;
+                    }
+                    this.switchChannel(list[prevIndex]);
+                },
+
+                async initPlayer() {
+                    if (this.playerInstance) return;
+
+                    shaka.polyfill.installAll();
+                    if (!shaka.Player.isBrowserSupported()) {
+                        console.error('Browser does not support MediaSource or EME');
+                        return;
+                    }
+
+                    const video = document.getElementById('video-player');
+                    const videoContainer = document.getElementById('video-container');
+                    this.playerInstance = new shaka.Player(video);
+
+                    this.playerInstance.configure({
+                        streaming: {
+                            lowLatencyMode: false, // Disabling aggressive LL mode prevents background freezing
+                            bufferingGoal: 25,
+                            rebufferingGoal: 4,
+                            bufferBehind: 30,
+                            stallThreshold: 1,
+                            stallSkip: 0.5,
+                            inaccurateManifestTolerance: 5,
+                            safeSeekOffset: 5
+                        },
+                        manifest: {
+                            dash: { ignoreMinBufferTime: true }
+                        }
+                    });
+
+                    // MPD & Segment Filter: Map Widevine to ClearKey and synthesize standard W3C ClearKey PSSH boxes
+                    this.playerInstance.getNetworkingEngine().registerResponseFilter((type, response) => {
+                        const isClearKey = this.activeChannel && this.activeChannel.clear_keys && Object.keys(this.activeChannel.clear_keys).length > 0;
+                        if (!isClearKey || !response.data) return;
+
+                        if (type === shaka.net.NetworkingEngine.RequestType.MANIFEST) {
+                            try {
+                                let text = shaka.util.StringUtils.fromUTF8(response.data);
+                                // 1. Remove all Widevine ContentProtection elements completely
+                                text = text.replace(/<ContentProtection[^>]*urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed[^>]*\/>/gi, '');
+                                text = text.replace(/<ContentProtection[^>]*urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed[^>]*>[\s\S]*?<\/ContentProtection>/gi, '');
+                                
+                                // 2. Add standard W3C ClearKey ContentProtection tag with PSSH box for each default_KID
+                                text = text.replace(/<ContentProtection\s+schemeIdUri="urn:mpeg:dash:mp4protection:2011"\s+value="cenc"\s+cenc:default_KID="([^"]+)"\s*\/>/gi, (match, kid) => {
+                                    const rawKid = kid.replace(/-/g, '').toLowerCase();
+                                    const hex = '0000003470737368010000001077efecc0b24d02ace33c1e52e2fb4b00000001' + rawKid + '00000000';
+                                    let binary = '';
+                                    for (let i = 0; i < hex.length; i += 2) {
+                                        binary += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+                                    }
+                                    const psshBase64 = btoa(binary);
+                                    const ckTag = '<ContentProtection schemeIdUri="urn:uuid:1077efec-c0b2-4d02-ace3-3c1e52e2fb4b">' +
+                                        '<cenc:pssh>' + psshBase64 + '</cenc:pssh>' +
+                                        '</ContentProtection>';
+                                    return match + '\n        ' + ckTag;
+                                });
+
+                                response.data = shaka.util.StringUtils.toUTF8(text);
+                            } catch (e) {
+                                console.warn('Manifest ClearKey rewrite error:', e);
+                            }
+                        } else if (type === shaka.net.NetworkingEngine.RequestType.SEGMENT) {
+                            try {
+                                // Neutralize embedded Widevine 'pssh' boxes inside MP4 initialization segments
+                                const u8 = new Uint8Array(response.data);
+                                for (let i = 4; i < u8.length - 4; i++) {
+                                    if (u8[i] === 0x70 && u8[i+1] === 0x73 && u8[i+2] === 0x73 && u8[i+3] === 0x68) {
+                                        // Overwrite 'pssh' box identifier with 'free' (0x66, 0x72, 0x65, 0x65)
+                                        u8[i] = 0x66;
+                                        u8[i+1] = 0x72;
+                                        u8[i+2] = 0x65;
+                                        u8[i+3] = 0x65;
+                                    }
+                                }
+                            } catch (e) { }
+                        }
+                    });
+
+                    // Request Filter: Only route mobile Jio streams (jiotvmblive) via proxy if needed.
+                    // DO NOT proxy jiotvpllive (Web broadcast) or cloudfront.net (direct CORS live streams) to prevent Akamai 451 blocks!
+                    this.playerInstance.getNetworkingEngine().registerRequestFilter((type, request) => {
+                        if (!request.uris || !request.uris.length) return;
+                        const firstUri = request.uris[0];
+                        if (firstUri.startsWith('data:')) return;
+
+                        const isMobileJio = firstUri.includes('jiotvmblive.cdn.jio.com');
+                        const cfProxy = 'https://proxy.prakharkumar237.workers.dev/?url=';
+
+                        request.uris = request.uris.map(uri => {
+                            if (uri.startsWith('data:')) return uri;
+                            let target = uri;
+                            if (this.currentAuthQuery && !target.includes('__hdnea__=')) {
+                                const sep = target.includes('?') ? '&' : '?';
+                                target = target + sep + this.currentAuthQuery;
+                            }
+                            if (isMobileJio && !target.includes('workers.dev')) {
+                                return cfProxy + encodeURIComponent(target);
+                            }
+                            return target;
+                        });
+                    });
+
+                    if (window.shaka.ui && shaka.ui.Overlay && !this.uiOverlay) {
+                        this.uiOverlay = new shaka.ui.Overlay(this.playerInstance, videoContainer, video);
+                        this.uiOverlay.configure({
+                            controlPanelElements: ['play_pause', 'time_and_duration', 'spacer', 'mute', 'volume', 'picture_in_picture', 'quality', 'fullscreen', 'overflow_menu']
+                        });
+                    }
+
+                    // Continuous Background Streamline Sync:
+                    // 1. Force video.play() to never stay paused when hidden or blurred
+                    const ensurePlaying = () => {
+                        const v = document.getElementById('video-player');
+                        if (v && v.paused && this.currentView === 'player' && !this.loading && this.activeChannel) {
+                            v.play().catch(() => { });
+                        }
+                    };
+                    window.addEventListener('blur', ensurePlaying);
+                    document.addEventListener('visibilitychange', ensurePlaying);
+                    setInterval(ensurePlaying, 1500);
+
+                    // 2. Hardware / OS Media Session Sync (Keeps Chrome media engine active in background & TV remote media buttons)
+                    if ('mediaSession' in navigator) {
+                        navigator.mediaSession.setActionHandler('play', () => {
+                            video.play().catch(() => { });
+                        });
+                        navigator.mediaSession.setActionHandler('pause', () => {
+                            video.pause();
+                        });
+                        navigator.mediaSession.setActionHandler('nexttrack', () => {
+                            this.nextChannel();
+                        });
+                        navigator.mediaSession.setActionHandler('previoustrack', () => {
+                            this.prevChannel();
+                        });
+                    }
+
+                    this.playerInstance.addEventListener('buffering', (e) => {
+                        // Only show buffering indicator if video is actually stalled and not playing
+                        const v = document.getElementById('video-player');
+                        if (v && !v.paused && v.readyState >= 3) {
+                            this.loading = false;
+                        } else {
+                            this.loading = e.buffering;
+                        }
+                    });
+
+                    // Video playback events to guarantee loading spinner hides when video is playing
+                    video.addEventListener('playing', () => {
+                        this.loading = false;
+                        this.playbackError = false;
+                    });
+                    video.addEventListener('timeupdate', () => {
+                        if (this.loading) this.loading = false;
+                        if (this.playbackError) this.playbackError = false;
+                    });
+
+                    this.playerInstance.addEventListener('error', (e) => {
+                        console.error('Shaka Player Error:', e.detail);
+                        this.handleShakaError(e.detail);
+                        if (e.detail && e.detail.severity === shaka.util.Error.Severity.RECOVERABLE) {
+                            this.playerInstance.retryStreaming();
+                        }
+                        this.loading = false;
+                    });
+                },
+
+                async loadStream(channel) {
+                    if (!this.playerInstance) return;
+                    this.loading = true;
+                    this.playbackError = false;
+                    this.playbackErrorMessage = '';
+                    this.playbackErrorDetails = '';
+
+                    const url = channel ? (channel.stream_url || channel) : '';
+                    if (!url) return;
+
+                    if (url.includes('?')) {
+                        const queryPart = url.split('?')[1];
+                        const params = new URLSearchParams(queryPart);
+                        const hdnea = params.get('__hdnea__');
+                        this.currentAuthQuery = hdnea ? ('__hdnea__=' + hdnea) : '';
+                    } else {
+                        this.currentAuthQuery = '';
+                    }
+
+                    const activeClearKeys = (channel && (channel.clear_keys || channel.clearkeys)) || (channel && channel.drm_key_id && channel.drm_key ? { [channel.drm_key_id]: channel.drm_key } : null);
+                    if (channel && channel.license_server_url) {
+                        this.playerInstance.configure({
+                            drm: {
+                                servers: {
+                                    'com.widevine.alpha': channel.license_server_url
+                                },
+                                clearKeys: {}
+                            }
+                        });
+                    } else if (activeClearKeys && Object.keys(activeClearKeys).length > 0) {
+                        this.playerInstance.configure({
+                            drm: {
+                                clearKeys: activeClearKeys,
+                                servers: {}
+                            }
+                        });
+                    } else {
+                        this.playerInstance.configure({ drm: { clearKeys: {}, servers: {} } });
+                    }
+
+                    try {
+                        await this.playerInstance.load(url);
+                        this.playbackError = false;
+                        const video = document.getElementById('video-player');
+
+                        // Start with audio unmuted at 100% volume
+                        video.muted = false;
+                        video.volume = 1.0;
+
+                        // Try playing with sound (user gesture enabled)
+                        try {
+                            await video.play();
+                        } catch (playErr) {
+                            // If browser autoplay policy strictly blocks unmuted autoplay without prior interaction, fallback to muted
+                            console.warn('Browser required initial mute for autoplay:', playErr);
+                            video.muted = true;
+                            await video.play().catch(() => { });
+                        }
+
+                        // Register Media Session Metadata for Laptop OS & Background Hub
+                        if ('mediaSession' in navigator && channel) {
+                            navigator.mediaSession.metadata = new MediaMetadata({
+                                title: channel.name || 'Live TV',
+                                artist: 'PRAKHAR TV+ Live',
+                                album: channel.category || 'Live Sports & Cinema',
+                                artwork: [
+                                    { src: channel.logo || '', sizes: '512x512', type: 'image/png' }
+                                ]
+                            });
+                        }
+                    } catch (e) {
+                        console.error('Playback load error:', e);
+                        this.handleShakaError(e);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async stopPlayer() {
+                    const video = document.getElementById('video-player');
+                    if (video) {
+                        video.pause();
+                        video.removeAttribute('src');
+                        video.load();
+                    }
+                    if (this.playerInstance) {
+                        try {
+                            await this.playerInstance.unload();
+                        } catch (e) { }
+                    }
+                    if ('mediaSession' in navigator) {
+                        navigator.mediaSession.playbackState = 'none';
+                    }
+                },
+
+                retryStream() {
+                    if (this.activeChannel) {
+                        this.loadStream(this.activeChannel);
+                    }
+                },
+
+                async togglePiP() {
+                    const video = document.getElementById('video-player');
+                    if (!video) return;
+                    try {
+                        if (document.pictureInPictureElement) {
+                            await document.exitPictureInPicture();
+                        } else if (document.pictureInPictureEnabled) {
+                            await video.requestPictureInPicture();
+                        }
+                    } catch (e) {
+                        console.error('PiP Error:', e);
+                    }
+                }
+            };
+        }
+    </script>
+<script>
+        // UI runtime: Lucide icons (also for Alpine-rendered nodes), scroll reveal, hero pointer glow
+        document.addEventListener('DOMContentLoaded', () => {
+            const root = document.body;
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // 1. Icons. Re-run only when new <i data-lucide> nodes appear (Alpine templates).
+            let iconFrame = 0;
+            const paintIcons = () => { iconFrame = 0; if (window.lucide) lucide.createIcons(); };
+            paintIcons();
+            new MutationObserver((muts) => {
+                if (iconFrame) return;
+                for (const m of muts) {
+                    for (const n of m.addedNodes) {
+                        if (n.nodeType === 1 && (n.matches('i[data-lucide]') || n.querySelector('i[data-lucide]'))) {
+                            iconFrame = requestAnimationFrame(paintIcons); return;
+                        }
+                    }
+                }
+            }).observe(root, { childList: true, subtree: true });
+
+            // 2. Reveal on scroll (one observer, unobserves after firing)
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+            }, { threshold: 0.08 });
+            const watch = () => document.querySelectorAll('.reveal:not(.is-visible)').forEach(el => io.observe(el));
+            watch();
+            setTimeout(watch, 600); // pick up Alpine-rendered sections once
+
+            // 3. Hero glow follows the pointer. Passive listener, throttled to one write per frame, hero only.
+            const hero = document.querySelector('[data-hero]');
+            if (hero && !reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                let pending = false, px = 0, py = 0;
+                hero.addEventListener('pointermove', (e) => {
+                    const r = hero.getBoundingClientRect();
+                    px = e.clientX - r.left; py = e.clientY - r.top;
+                    if (pending) return; pending = true;
+                    requestAnimationFrame(() => { hero.style.setProperty('--mx', px + 'px'); hero.style.setProperty('--my', py + 'px'); pending = false; });
+                }, { passive: true });
+            }
+        });
+  </script>
+</body>
+
+</html>

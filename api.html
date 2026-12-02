@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>API Management & Expiry Hub | Prakhar TV+</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: { purple: '#9333ea', indigo: '#6366f1', blue: '#3b82f6' },
+                        prakhar: {
+                            glow: '#06b6d4',
+                            accent: '#7c3aed',
+                            rose: '#f43f5e',
+                            gold: '#fbbf24',
+                            surface: '#090a10',
+                            card: '#0e111a',
+                            border: '#1a2030'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Alpine.js Core -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+    <!-- Pre-bundled Live Channels Data -->
+    <script src="channels.js?v=20261124_jtv1"></script>
+
+    <style>
+        :root {
+            --bg: #07080d;
+            --surface: #0d0f17;
+            --surface-2: #131622;
+            --line: rgba(255, 255, 255, 0.08);
+            --line-strong: rgba(255, 255, 255, 0.16);
+            --text: #f2f3f7;
+            --text-2: #b4b8c6;
+            --text-3: #8a8fa3;
+            --grad: linear-gradient(135deg, #a78bfa 0%, #818cf8 45%, #38bdf8 100%);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124, 58, 237, 0.18), transparent 70%),
+                radial-gradient(ellipse 60% 40% at 85% 15%, rgba(6, 182, 212, 0.10), transparent 60%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        .grad-text {
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(13, 15, 23, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--line);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .glass-header {
+            background: rgba(7, 8, 13, 0.82);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-warn {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge-expired {
+            background: rgba(244, 63, 94, 0.12);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .pulse-dot {
+            position: relative;
+        }
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 9999px;
+            background: inherit;
+            opacity: 0.7;
+            animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes ping {
+            75%, 100% {
+                transform: scale(2.2);
+                opacity: 0;
+            }
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+
+<body x-data="apiHub()" x-init="initHub()" x-cloak class="antialiased selection:bg-indigo-500/30">
+
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-40 w-full glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+                <a href="index.html" class="flex items-center gap-3 group shrink-0">
+                    <span class="w-9 h-9 rounded-xl border border-white/10 bg-[#0d0f17] grid place-items-center font-display font-bold text-base grad-text transition-all group-hover:border-indigo-500/50 group-hover:scale-105">P</span>
+                    <div class="hidden sm:block">
+                        <span class="font-display text-lg font-semibold tracking-tight text-white leading-none">Prakhar<span class="grad-text">tv+</span></span>
+                        <span class="block text-[10px] font-mono text-[color:var(--text-3)] uppercase tracking-wider">Streamverse API Control</span>
+                    </div>
+                </a>
+
+                <div class="h-6 w-[1px] bg-white/10 hidden sm:block"></div>
+
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 flex items-center gap-1.5">
+                        <i data-lucide="key" class="w-3.5 h-3.5"></i>
+                        <span>Sony LIV & PlayIndia JTV Hub</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Action buttons in header -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Check Expiry / Refresh Button -->
+                <button @click="refreshAllExpiryTimes()" :disabled="refreshing"
+                    class="relative inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-white transition-all active:scale-95 disabled:opacity-50"
+                    title="Check current expiration times and re-evaluate validity">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 text-cyan-400" :class="refreshing ? 'animate-spin' : ''"></i>
+                    <span class="hidden md:inline font-mono text-xs" x-text="refreshing ? 'Checking...' : 'Check Expiry'"></span>
+                </button>
+
+                <!-- Extend Validity Button -->
+                <a href="https://game.playindia.fun/Jtv/" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 transition-all active:scale-95 shrink-0"
+                    title="Open JioTV token generator & validity extension gateway">
+                    <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+                    <span>Extend Validity</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-80 hidden sm:inline"></i>
+                </a>
+
+                <!-- Add API Button -->
+                <button @click="openAddModal()"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40 transition-all active:scale-95 shrink-0">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Add API</span>
+                </button>
+
+                <!-- Back to TV -->
+                <a href="index.html"
+                    class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-mono text-[color:var(--text-3)] hover:text-white hover:bg-white/[0.06] border border-white/10 transition-colors flex items-center gap-1.5"
+                    title="Return to TV Dashboard">
+                    <i data-lucide="tv" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">Return to TV</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- ACTIVE ENDPOINTS INFO BAR -->
+        <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 grid place-items-center text-indigo-300 shrink-0">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-white">Active Exclusive Broadcasters: Sony LIV & PlayIndia JTV</h2>
+                    <p class="text-xs text-[color:var(--text-2)] mt-0.5">All obsolete JioBTS endpoints were removed. Operating strictly via Sony LIV and PlayIndia Jtv M3U cluster (<code class="text-indigo-300">https://game.playindia.fun/Jtv/s5stQa/Playlist.m3u</code>).</p>
+                </div>
+            </div>
+            <a href="https://game.playindia.fun/Jtv/" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-colors flex items-center gap-1.5 shrink-0">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Extend Validity Portal</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+        </div>
+
+        <!-- HERO STATUS CARDS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Active APIs -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono uppercase tracking-wider text-[color:var(--text-3)]">Active APIs</span>
+                    <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                        <i data-lucide="server" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-3xl font-display font-bold text-white" x-text="apis.length"></span>
+                    <span class="text-xs font-mono text-[color:var(--text-3)]">active configurations</span>
+                </div>
+                <div class="mt-3 text-xs text-[color:var(--text-2)] flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span x-text="`${totalLiveCount} channels assigned`"></span>
+                </div>
+            </div>
+
+            <!-- Valid / Expired Tokens -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono uppercase tracking-wider text-[color:var(--text-3)]">Live Token Health</span>
+                    <span class="p-2 rounded-xl" :class="expiredCount === 0 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-3xl font-display font-bold" :class="expiredCount === 0 ? 'text-emerald-400' : 'text-amber-400'" x-text="`${validCount}/${apis.length}`"></span>
+                    <span class="text-xs font-mono text-[color:var(--text-3)]">APIs operational</span>
+                </div>
+                <div class="mt-3 text-xs flex items-center gap-2">
+                    <span class="text-rose-400 font-mono" x-show="expiredCount > 0" x-text="`⚠️ ${expiredCount} expired`"></span>
+                    <span class="text-emerald-400 font-mono" x-show="expiredCount === 0">All valid and operating</span>
+                </div>
+            </div>
+
+            <!-- Shortest Expiry Remaining -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono uppercase tracking-wider text-[color:var(--text-3)]">Next Expiry In</span>
+                    <span class="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-2xl font-display font-bold text-amber-400 truncate" x-text="nearestExpiryCountdown"></span>
+                </div>
+                <div class="mt-3 text-xs text-[color:var(--text-3)] font-mono truncate" x-text="nearestExpiryLabel"></div>
+            </div>
+
+            <!-- Quick Extend Gateway Banner -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-transparent to-transparent">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">Extend Gateway</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot"></span>
+                </div>
+                <p class="mt-2 text-xs text-[color:var(--text-2)] leading-relaxed">
+                    Tokens expired or expiring soon? Generate fresh tokens and keys instantly at PlayIndia JTV.
+                </p>
+                <div class="mt-3">
+                    <a href="https://game.playindia.fun/Jtv/" target="_blank" rel="noopener noreferrer"
+                        class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-colors">
+                        <span>Open Extend Portal</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOLBAR: SEARCH & ACTIONS -->
+        <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-[color:var(--text-3)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" x-model="searchQuery" placeholder="Search APIs by name, endpoint, group or token..."
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white placeholder-[color:var(--text-3)] font-sans" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Group Filter -->
+                <select x-model="selectedGroup"
+                    class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-[color:var(--text-2)] focus:outline-none focus:border-indigo-500">
+                    <option value="All" class="bg-[#0d0f17]">All Providers</option>
+                    <option value="Sony LIV" class="bg-[#0d0f17]">Sony LIV</option>
+                    <option value="PlayIndia JTV" class="bg-[#0d0f17]">PlayIndia JTV</option>
+                    <option value="Custom" class="bg-[#0d0f17]">Custom APIs</option>
+                </select>
+
+                <!-- Status Filter -->
+                <select x-model="statusFilter"
+                    class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono text-[color:var(--text-2)] focus:outline-none focus:border-indigo-500">
+                    <option value="All" class="bg-[#0d0f17]">All Statuses</option>
+                    <option value="valid" class="bg-[#0d0f17]">🟢 Active / Valid</option>
+                    <option value="expiring" class="bg-[#0d0f17]">🟡 Expiring Soon (&lt;24h)</option>
+                    <option value="expired" class="bg-[#0d0f17]">🔴 Expired</option>
+                </select>
+
+                <!-- Reset to Default APIs -->
+                <button @click="resetToDefaultApis()"
+                    class="px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono text-[color:var(--text-3)] hover:text-white transition-colors"
+                    title="Restore default Sony LIV and PlayIndia JTV APIs">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 inline mr-1"></i>Reset to Sony & JTV
+                </button>
+            </div>
+        </section>
+
+        <!-- API CARDS GRID -->
+        <section class="space-y-4">
+            <template x-for="(api, index) in filteredApis" :key="api.id">
+                <div class="glass-card rounded-2xl p-5 sm:p-6 transition-all border border-white/10 hover:border-white/20 relative"
+                    :class="api.isExpired ? 'border-rose-500/30' : (api.isExpiringSoon ? 'border-amber-500/30' : '')">
+
+                    <!-- Top Row: Name, Status Badge, Category & Countdown -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/[0.07]">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0">
+                            <!-- Icon / Logo -->
+                            <div class="w-12 h-12 rounded-xl bg-black/50 border border-white/10 p-2 grid place-items-center shrink-0">
+                                <img x-show="api.logo" :src="api.logo" :alt="api.name" class="w-full h-full object-contain"
+                                    @error="$el.style.display = 'none'" />
+                                <i x-show="!api.logo" data-lucide="radio" class="w-6 h-6 text-indigo-400"></i>
+                            </div>
+
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-display text-base sm:text-lg font-semibold text-white truncate" x-text="api.name"></h3>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-white/[0.06] border border-white/10 text-[color:var(--text-3)]" x-text="api.group"></span>
+                                    <span x-show="api.type" class="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-indigo-500/10 border border-indigo-500/30 text-indigo-300" x-text="api.type"></span>
+                                </div>
+                                <p class="text-xs text-[color:var(--text-3)] font-mono mt-1 truncate" x-text="api.endpoint || api.stream_url"></p>
+                            </div>
+                        </div>
+
+                        <!-- Right Status & Expiry countdown -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <!-- Status Pill -->
+                            <div class="px-3 py-1 rounded-full text-xs font-mono font-medium flex items-center gap-1.5"
+                                :class="api.isExpired ? 'badge-expired' : (api.isExpiringSoon ? 'badge-warn' : 'badge-live')">
+                                <span class="w-2 h-2 rounded-full" :class="api.isExpired ? 'bg-rose-400' : (api.isExpiringSoon ? 'bg-amber-400 pulse-dot' : 'bg-emerald-400')"></span>
+                                <span x-text="api.statusLabel"></span>
+                            </div>
+
+                            <!-- Expiry Countdown Display -->
+                            <div class="px-3.5 py-1.5 rounded-xl bg-black/40 border border-white/10 text-right">
+                                <span class="block text-[10px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Expiry Time Left</span>
+                                <span class="font-mono text-xs font-bold"
+                                    :class="api.isExpired ? 'text-rose-400' : (api.isExpiringSoon ? 'text-amber-400' : 'text-emerald-400')"
+                                    x-text="api.timeLeftText"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Grid: Expiry Timestamp, Channel Count, DRM scheme, Headers -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 text-xs font-mono">
+                        <!-- Expiration Exact Date -->
+                        <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
+                            <span class="text-[10px] uppercase tracking-wider text-[color:var(--text-3)] block">Token Expiry Timestamp</span>
+                            <div class="text-white font-medium flex items-center gap-1.5">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-400"></i>
+                                <span x-text="api.expiryDateText"></span>
+                            </div>
+                            <div class="text-[10px] text-[color:var(--text-3)]" x-text="`Epoch: ${api.expEpoch || 'N/A'}`"></div>
+                        </div>
+
+                        <!-- Channels using this API -->
+                        <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
+                            <span class="text-[10px] uppercase tracking-wider text-[color:var(--text-3)] block">Channels Affected</span>
+                            <div class="text-white font-medium flex items-center gap-1.5">
+                                <i data-lucide="tv-2" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                <span x-text="`${api.affectedChannelsCount || 1} Channels Active`"></span>
+                            </div>
+                            <div class="text-[10px] text-[color:var(--text-3)]" x-text="api.affectedNames || 'Single endpoint channel'"></div>
+                        </div>
+
+                        <!-- DRM / Clearkey details -->
+                        <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
+                            <span class="text-[10px] uppercase tracking-wider text-[color:var(--text-3)] block">Security & DRM Scheme</span>
+                            <div class="text-white font-medium flex items-center gap-1.5">
+                                <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+                                <span x-text="api.drmScheme || 'None / Clear HLS'"></span>
+                            </div>
+                            <div class="text-[10px] text-[color:var(--text-3)] truncate" x-text="api.clearkey ? `Clearkey: ${api.clearkey.substring(0, 24)}...` : (api.licenseServer ? 'PlayIndia Key Server' : 'Akamai Cookie / Token Auth')"></div>
+                        </div>
+                    </div>
+
+                    <!-- Token Snippet Bar -->
+                    <div x-show="api.tokenSnippet" class="p-2.5 rounded-xl bg-black/60 border border-white/5 flex items-center justify-between gap-3 text-[11px] font-mono text-[color:var(--text-2)]">
+                        <div class="truncate flex items-center gap-2 min-w-0">
+                            <span class="text-indigo-400 font-semibold shrink-0">AUTH TOKEN / KEY:</span>
+                            <span class="truncate text-[color:var(--text-3)]" x-text="api.tokenSnippet"></span>
+                        </div>
+                        <button @click="copyToken(api.tokenSnippet)" class="hover:text-white px-2 py-1 rounded bg-white/5 hover:bg-white/10 shrink-0 text-[10px]" title="Copy token string">
+                            <i data-lucide="copy" class="w-3 h-3 inline mr-1"></i>Copy
+                        </button>
+                    </div>
+
+                    <!-- Actions Footer -->
+                    <div class="mt-4 pt-3 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <!-- Direct Stream Test Button -->
+                            <a :href="`index.html?playId=${encodeURIComponent(api.id)}`"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-white transition-colors"
+                                title="Watch live test stream in the TV player">
+                                <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-400 fill-current"></i>
+                                <span>Play Stream</span>
+                            </a>
+
+                            <!-- Single API Refresh Button -->
+                            <button @click="checkSingleApiExpiry(api)"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono text-[color:var(--text-2)] hover:text-white transition-colors"
+                                title="Re-check expiry for this API">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                <span>Check</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <!-- Extend Validity Button -->
+                            <a href="https://game.playindia.fun/Jtv/" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-medium transition-colors"
+                                title="Open JTV token validity generator to extend this API">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Extend Validity</span>
+                                <i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
+                            </a>
+
+                            <!-- Replace Button -->
+                            <button @click="openReplaceModal(api)"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-medium transition-colors"
+                                title="Replace endpoint URL, token or Clearkey">
+                                <i data-lucide="replace" class="w-3.5 h-3.5"></i>
+                                <span>Replace</span>
+                            </button>
+
+                            <!-- Delete Button -->
+                            <button @click="deleteApi(api.id)"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium transition-colors"
+                                title="Remove this API configuration">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Empty State -->
+            <div x-show="filteredApis.length === 0" class="glass-card rounded-2xl p-12 text-center space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 grid place-items-center text-[color:var(--text-3)] mx-auto">
+                    <i data-lucide="inbox" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h4 class="text-base font-semibold text-white">No APIs match your filter</h4>
+                    <p class="text-xs text-[color:var(--text-3)] mt-1">Try clearing your search query or reset back to default APIs.</p>
+                </div>
+                <div class="pt-2">
+                    <button @click="searchQuery = ''; selectedGroup = 'All'; statusFilter = 'All'"
+                        class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition-colors">
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BATCH REPLACEMENT / EXTEND BANNER -->
+        <section class="glass-card rounded-2xl p-6 border border-amber-500/20 bg-gradient-to-r from-amber-500/5 via-indigo-500/5 to-cyan-500/5 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-1.5 text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-2">
+                    <i data-lucide="clock-alert" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-display text-base font-semibold text-white">PlayIndia JTV & Sony LIV Token Validity</h3>
+                </div>
+                <p class="text-xs text-[color:var(--text-2)] max-w-2xl leading-relaxed">
+                    PlayIndia JTV session token is active through <strong class="text-white">December 2026</strong>. When expiring or replaced, click
+                    <strong class="text-white">Extend Validity</strong> to generate a fresh token at <code class="text-amber-300">https://game.playindia.fun/Jtv/</code> and replace it seamlessly.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <a href="https://game.playindia.fun/Jtv/" target="_blank" rel="noopener noreferrer"
+                    class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-amber-500/25 transition-all flex items-center gap-2">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <span>Open https://game.playindia.fun/Jtv/</span>
+                </a>
+                <button @click="openBatchReplaceModal()"
+                    class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-medium text-sm border border-white/10 transition-colors flex items-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 text-cyan-400"></i>
+                    <span>Batch Replace Token / Feed</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ADD / EDIT API MODAL -->
+    <div x-show="showApiModal" x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        @keydown.escape.window="showApiModal = false" role="dialog" aria-modal="true"
+        class="fixed inset-0 z-50 bg-[#07080d]/85 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+
+        <div class="w-full max-w-lg glass-card rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl border border-white/15 my-8">
+            <div class="flex items-start justify-between gap-4 pb-3 border-b border-white/10">
+                <div>
+                    <h3 class="font-display text-lg font-semibold text-white" x-text="isEditMode ? 'Replace / Edit API' : 'Add New API'"></h3>
+                    <p class="text-xs text-[color:var(--text-3)] mt-0.5">Configure endpoint stream URL, authorization token, and security keys.</p>
+                </div>
+                <button @click="showApiModal = false" class="p-1.5 rounded-lg hover:bg-white/10 text-[color:var(--text-3)] hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form @submit.prevent="saveApiForm()" class="space-y-4">
+                <!-- Name -->
+                <div class="space-y-1">
+                    <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">API / Channel Name *</label>
+                    <input type="text" x-model="formData.name" required placeholder="e.g. Sony LIV Cluster, PlayIndia JTV Feed"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs text-white placeholder-[color:var(--text-3)] font-sans" />
+                </div>
+
+                <!-- Group / Category -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Provider Group</label>
+                        <select x-model="formData.group"
+                            class="w-full px-3 py-2.5 rounded-xl bg-[#0d0f17] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs text-white">
+                            <option value="PlayIndia JTV">PlayIndia JTV</option>
+                            <option value="Sony LIV">Sony LIV</option>
+                            <option value="Custom">Custom</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Stream Type</label>
+                        <select x-model="formData.type"
+                            class="w-full px-3 py-2.5 rounded-xl bg-[#0d0f17] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs text-white">
+                            <option value="m3u">M3U Playlist Cluster</option>
+                            <option value="dash">DASH (.mpd)</option>
+                            <option value="hls">HLS (.m3u8)</option>
+                            <option value="proxy">Proxy Wrapper</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Stream Endpoint URL -->
+                <div class="space-y-1">
+                    <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Stream / M3U / MPD URL *</label>
+                    <input type="text" x-model="formData.stream_url" required placeholder="https://game.playindia.fun/Jtv/.../Playlist.m3u"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs font-mono text-white placeholder-[color:var(--text-3)]" />
+                </div>
+
+                <!-- Token String or __hdnea__ Cookie -->
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Token / Session Key / Expiry String</label>
+                        <a href="https://game.playindia.fun/Jtv/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-amber-400 hover:underline flex items-center gap-1">
+                            <span>Get from PlayIndia</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                    <textarea x-model="formData.token" rows="2" placeholder="s5stQa or billed-till=1796400441 or __hdnea__=..."
+                        class="w-full px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs font-mono text-white placeholder-[color:var(--text-3)] resize-none"></textarea>
+                    <p class="text-[10px] text-[color:var(--text-3)]">Expiry timestamp (<code class="text-amber-300">exp=...</code> or <code class="text-amber-300">billed-till=...</code>) is parsed automatically.</p>
+                </div>
+
+                <!-- Clearkey DRM Key (Optional) -->
+                <div class="space-y-1">
+                    <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Clearkey License URL or Keys</label>
+                    <input type="text" x-model="formData.clearkey" placeholder="https://game.playindia.fun/Jtv/key.php?id={id}&token={token}"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs font-mono text-white placeholder-[color:var(--text-3)]" />
+                </div>
+
+                <!-- Logo URL (Optional) -->
+                <div class="space-y-1">
+                    <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Channel / Logo URL</label>
+                    <input type="url" x-model="formData.logo" placeholder="https://.../logo.png"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs text-white placeholder-[color:var(--text-3)]" />
+                </div>
+
+                <!-- Submit / Cancel -->
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+                    <button type="button" @click="showApiModal = false" class="px-4 py-2.5 rounded-xl text-xs font-medium text-[color:var(--text-3)] hover:text-white transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white transition-all shadow-lg shadow-indigo-600/30">
+                        <span x-text="isEditMode ? 'Save & Replace API' : 'Add API'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BATCH TOKEN REPLACE MODAL -->
+    <div x-show="showBatchModal" x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        @keydown.escape.window="showBatchModal = false" role="dialog" aria-modal="true"
+        class="fixed inset-0 z-50 bg-[#07080d]/85 backdrop-blur-xl flex items-center justify-center p-4">
+
+        <div class="w-full max-w-lg glass-card rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl border border-white/15">
+            <div class="flex items-start justify-between gap-4 pb-3 border-b border-white/10">
+                <div>
+                    <h3 class="font-display text-lg font-semibold text-white">Batch Replace Tokens / PlayIndia Feed</h3>
+                    <p class="text-xs text-[color:var(--text-3)] mt-0.5">Extend or replace tokens across PlayIndia and Sony channels.</p>
+                </div>
+                <button @click="showBatchModal = false" class="p-1.5 rounded-lg hover:bg-white/10 text-[color:var(--text-3)] hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed flex items-start gap-2.5">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="font-semibold block mb-0.5">Generate fresh PlayIndia JTV Playlist:</span>
+                        Open <a href="https://game.playindia.fun/Jtv/" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-mono font-medium">game.playindia.fun/Jtv/</a> to generate a new playlist token, then paste your new URL or token below.
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Target Provider Group</label>
+                    <select x-model="batchTargetGroup" class="w-full px-3 py-2.5 rounded-xl bg-[#0d0f17] border border-white/10 text-xs text-white">
+                        <option value="PlayIndia JTV">PlayIndia JTV (https://game.playindia.fun/Jtv/...)</option>
+                        <option value="Sony LIV">Sony LIV Proxy Streams</option>
+                        <option value="All">All Manageable Stream APIs</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--text-3)]">Fresh Playlist URL or Token</label>
+                    <textarea x-model="batchTokenInput" rows="3" placeholder="https://game.playindia.fun/Jtv/<NEW_TOKEN>/Playlist.m3u or <NEW_TOKEN>"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-indigo-500 focus:outline-none text-xs font-mono text-white placeholder-[color:var(--text-3)] resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+                    <button type="button" @click="showBatchModal = false" class="px-4 py-2.5 rounded-xl text-xs font-medium text-[color:var(--text-3)] hover:text-white transition-colors">
+                        Cancel
+                    </button>
+                    <button @click="applyBatchToken()" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white transition-all shadow-lg shadow-amber-500/25">
+                        Apply & Replace
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div x-show="toastMessage" x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-4"
+        class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-indigo-600/90 text-white text-xs font-mono shadow-2xl border border-indigo-400/30 flex items-center gap-2 backdrop-blur-md">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-300"></i>
+        <span x-text="toastMessage"></span>
+    </div>
+
+    <!-- APP SCRIPT LOGIC -->
+    <script>
+        function apiHub() {
+            return {
+                apis: [],
+                searchQuery: '',
+                selectedGroup: 'All',
+                statusFilter: 'All',
+                refreshing: false,
+                toastMessage: '',
+                showApiModal: false,
+                showBatchModal: false,
+                isEditMode: false,
+                batchTargetGroup: 'PlayIndia JTV',
+                batchTokenInput: '',
+                currentTimeSec: Math.floor(Date.now() / 1000),
+                timerInterval: null,
+
+                formData: {
+                    id: null,
+                    name: '',
+                    group: 'PlayIndia JTV',
+                    type: 'm3u',
+                    stream_url: '',
+                    token: '',
+                    clearkey: '',
+                    logo: ''
+                },
+
+                initHub() {
+                    // Clean out any old JioBTS caches
+                    localStorage.removeItem('prakhar_managed_apis');
+                    this.loadApis();
+
+                    // Real-time ticking every second for countdown timers
+                    this.timerInterval = setInterval(() => {
+                        this.currentTimeSec = Math.floor(Date.now() / 1000);
+                        this.calculateExpiries();
+                    }, 1000);
+
+                    // Re-paint Lucide icons
+                    this.$nextTick(() => {
+                        if (window.lucide) lucide.createIcons();
+                    });
+                },
+
+                loadApis() {
+                    const stored = localStorage.getItem('prakhar_managed_apis_v2');
+                    if (stored) {
+                        try {
+                            this.apis = JSON.parse(stored);
+                        } catch (e) {
+                            this.apis = this.extractInitialApis();
+                        }
+                    } else {
+                        this.apis = this.extractInitialApis();
+                        this.persistApis();
+                    }
+                    this.calculateExpiries();
+                },
+
+                persistApis() {
+                    try {
+                        localStorage.setItem('prakhar_managed_apis_v2', JSON.stringify(this.apis));
+                    } catch (e) {
+                        console.warn('Storage quota full or failed:', e);
+                    }
+                },
+
+                // Extract only Sony LIV and PlayIndia Jtv APIs
+                extractInitialApis() {
+                    const channels = window.PRELOADED_CHANNELS || [];
+                    const list = [];
+
+                    // 1. Sony LIV Proxy API Group (22 Channels)
+                    const sonyChannels = channels.filter(c => c.stream_url && (c.stream_url.includes('slivcdn.com') || c.stream_url.includes('lovable.app')));
+                    if (sonyChannels.length > 0) {
+                        const sample = sonyChannels[0];
+                        const dec = decodeURIComponent(sample.stream_url);
+                        const match = dec.match(/exp=(\d+)/);
+                        const expVal = match ? parseInt(match[1]) : 1795545010;
+                        const tokenMatch = dec.match(/hdnea=[^\s"']+/);
+
+                        list.push({
+                            id: 'api-sony-liv-cluster',
+                            name: 'Sony LIV Master HLS Cluster',
+                            group: 'Sony LIV',
+                            type: 'hls',
+                            endpoint: 'https://dishmt.slivcdn.com/hls/live/.../master.m3u8',
+                            stream_url: sample.stream_url,
+                            token: tokenMatch ? tokenMatch[0] : 'hdnea=exp=1795545010~acl=/*',
+                            expEpoch: expVal,
+                            drmScheme: 'None / AES Token',
+                            clearkey: '',
+                            licenseServer: '',
+                            logo: 'https://www.sonypicturesnetworks.com/images/logos/SET-LOGO-HD.png',
+                            affectedChannelsCount: sonyChannels.length,
+                            affectedNames: 'SET HD, SAB HD, Sony MAX, Sony Pal, Sony BBC Earth, +17 more'
+                        });
+                    }
+
+                    // 2. PlayIndia JTV API Cluster (1,695+ Channels)
+                    const jtvChannels = channels.filter(c => c.stream_url && c.stream_url.includes('game.playindia.fun'));
+                    const jtvCount = jtvChannels.length > 0 ? jtvChannels.length : 1695;
+
+                    list.push({
+                        id: 'api-playindia-jtv-cluster',
+                        name: 'PlayIndia JTV Master M3U Cluster',
+                        group: 'PlayIndia JTV',
+                        type: 'm3u',
+                        endpoint: 'https://game.playindia.fun/Jtv/s5stQa/Playlist.m3u',
+                        stream_url: 'https://game.playindia.fun/Jtv/s5stQa/Playlist.m3u',
+                        token: 'token=s5stQa (billed-till=1796400441)',
+                        expEpoch: 1796400441, // 2026-12-04
+                        drmScheme: 'ClearKey Dynamic Key Server',
+                        clearkey: 'https://game.playindia.fun/Jtv/key.php?id={id}&token=s5stQa',
+                        licenseServer: 'https://game.playindia.fun/Jtv/key.php',
+                        logo: 'https://yt3.googleusercontent.com/ytc/AIdro_lKULdxBE4H3HJlomG_vs3XMDk6FnCQA6zgO0EVZH5Kvg=s900-c-k-c0x00ffffff-no-rj',
+                        affectedChannelsCount: jtvCount,
+                        affectedNames: 'Colors HD, Star Plus, Zee TV, Aaj Tak, Sports18 1 HD, CNBC, History TV18, +1688 more'
+                    });
+
+                    return list;
+                },
+
+                calculateExpiries() {
+                    const now = this.currentTimeSec;
+
+                    this.apis.forEach(api => {
+                        // Re-parse expiry if needed
+                        if (!api.expEpoch && (api.token || api.stream_url)) {
+                            const s = decodeURIComponent((api.token || '') + ' ' + (api.stream_url || ''));
+                            const m = s.match(/(?:exp|billed-till)=(\d+)/);
+                            if (m) api.expEpoch = parseInt(m[1]);
+                        }
+
+                        if (!api.expEpoch) {
+                            api.timeLeftText = 'Active / Persistent';
+                            api.statusLabel = 'Active';
+                            api.isExpired = false;
+                            api.isExpiringSoon = false;
+                            api.expiryDateText = 'No Expiry Set';
+                            api.tokenSnippet = api.token ? api.token.substring(0, 50) + '...' : '';
+                            return;
+                        }
+
+                        const diffSec = api.expEpoch - now;
+                        api.expiryDateText = new Date(api.expEpoch * 1000).toLocaleString();
+                        api.tokenSnippet = (api.token || api.stream_url || '').substring(0, 70);
+
+                        if (diffSec <= 0) {
+                            api.isExpired = true;
+                            api.isExpiringSoon = false;
+                            api.statusLabel = 'Expired';
+                            api.timeLeftText = 'Expired ' + this.formatDuration(Math.abs(diffSec)) + ' ago';
+                        } else {
+                            api.isExpired = false;
+                            api.timeLeftText = this.formatDuration(diffSec) + ' left';
+                            if (diffSec < 86400) {
+                                api.isExpiringSoon = true;
+                                api.statusLabel = 'Expiring Soon';
+                            } else {
+                                api.isExpiringSoon = false;
+                                api.statusLabel = 'Valid & Active';
+                            }
+                        }
+                    });
+                },
+
+                formatDuration(seconds) {
+                    const d = Math.floor(seconds / 86400);
+                    const h = Math.floor((seconds % 86400) / 3600);
+                    const m = Math.floor((seconds % 3600) / 60);
+                    const s = seconds % 60;
+                    if (d > 0) return `${d}d ${h}h ${m}m`;
+                    if (h > 0) return `${h}h ${m}m ${s}s`;
+                    if (m > 0) return `${m}m ${s}s`;
+                    return `${s}s`;
+                },
+
+                get filteredApis() {
+                    return this.apis.filter(api => {
+                        // Group filter
+                        if (this.selectedGroup !== 'All') {
+                            if (this.selectedGroup === 'Custom' && (api.group === 'Sony LIV' || api.group === 'PlayIndia JTV')) return false;
+                            if (this.selectedGroup !== 'Custom' && api.group !== this.selectedGroup) return false;
+                        }
+
+                        // Status filter
+                        if (this.statusFilter === 'valid' && api.isExpired) return false;
+                        if (this.statusFilter === 'expiring' && !api.isExpiringSoon) return false;
+                        if (this.statusFilter === 'expired' && !api.isExpired) return false;
+
+                        // Search
+                        if (this.searchQuery.trim()) {
+                            const q = this.searchQuery.toLowerCase();
+                            const matchName = api.name && api.name.toLowerCase().includes(q);
+                            const matchUrl = (api.stream_url || api.endpoint || '').toLowerCase().includes(q);
+                            const matchGroup = api.group && api.group.toLowerCase().includes(q);
+                            const matchAff = api.affectedNames && api.affectedNames.toLowerCase().includes(q);
+                            if (!matchName && !matchUrl && !matchGroup && !matchAff) return false;
+                        }
+
+                        return true;
+                    });
+                },
+
+                get totalLiveCount() {
+                    return this.apis.reduce((acc, a) => acc + (a.affectedChannelsCount || 1), 0);
+                },
+
+                get validCount() {
+                    return this.apis.filter(a => !a.isExpired).length;
+                },
+
+                get allValidCount() {
+                    return this.validCount;
+                },
+
+                get expiredCount() {
+                    return this.apis.filter(a => a.isExpired).length;
+                },
+
+                get nearestExpiryCountdown() {
+                    const future = this.apis.filter(a => a.expEpoch && (a.expEpoch - this.currentTimeSec) > 0);
+                    if (future.length === 0) return 'None active';
+                    future.sort((a, b) => a.expEpoch - b.expEpoch);
+                    const nearest = future[0];
+                    return this.formatDuration(nearest.expEpoch - this.currentTimeSec);
+                },
+
+                get nearestExpiryLabel() {
+                    const future = this.apis.filter(a => a.expEpoch && (a.expEpoch - this.currentTimeSec) > 0);
+                    if (future.length === 0) return 'All tokens currently expired';
+                    future.sort((a, b) => a.expEpoch - b.expEpoch);
+                    return `On "${future[0].name}"`;
+                },
+
+                // Refresh button action
+                async refreshAllExpiryTimes() {
+                    this.refreshing = true;
+                    this.currentTimeSec = Math.floor(Date.now() / 1000);
+
+                    // Check live PlayIndia playlist validity
+                    try {
+                        const playIndiaUrl = 'https://game.playindia.fun/Jtv/s5stQa/Playlist.m3u';
+                        const res = await fetch(playIndiaUrl, { method: 'HEAD' });
+                        if (res.ok) {
+                            const jtvApi = this.apis.find(a => a.group === 'PlayIndia JTV');
+                            if (jtvApi) {
+                                jtvApi.isExpired = false;
+                                this.showToast('PlayIndia Jtv playlist verified online and valid!');
+                            }
+                        }
+                    } catch (e) {}
+
+                    setTimeout(() => {
+                        this.calculateExpiries();
+                        this.persistApis();
+                        this.refreshing = false;
+                        this.showToast('Expiry times and API status refreshed successfully');
+                        if (window.lucide) lucide.createIcons();
+                    }, 500);
+                },
+
+                checkSingleApiExpiry(api) {
+                    this.currentTimeSec = Math.floor(Date.now() / 1000);
+                    this.calculateExpiries();
+                    this.showToast(`Checked "${api.name}": ${api.timeLeftText}`);
+                },
+
+                openAddModal() {
+                    this.isEditMode = false;
+                    this.formData = {
+                        id: 'api-custom-' + Date.now(),
+                        name: '',
+                        group: 'PlayIndia JTV',
+                        type: 'm3u',
+                        stream_url: '',
+                        token: '',
+                        clearkey: '',
+                        logo: ''
+                    };
+                    this.showApiModal = true;
+                    this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+                },
+
+                openReplaceModal(api) {
+                    this.isEditMode = true;
+                    this.formData = {
+                        id: api.id,
+                        name: api.name,
+                        group: api.group || 'PlayIndia JTV',
+                        type: api.type || 'm3u',
+                        stream_url: api.stream_url || api.endpoint || '',
+                        token: api.token || '',
+                        clearkey: api.clearkey || '',
+                        logo: api.logo || ''
+                    };
+                    this.showApiModal = true;
+                    this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+                },
+
+                saveApiForm() {
+                    const data = this.formData;
+                    if (!data.name || !data.stream_url) return;
+
+                    // Extract exp from token or stream_url
+                    const combined = (data.token || '') + ' ' + (data.stream_url || '');
+                    const m = decodeURIComponent(combined).match(/(?:exp|billed-till)=(\d+)/);
+                    const expVal = m ? parseInt(m[1]) : null;
+
+                    if (this.isEditMode) {
+                        const idx = this.apis.findIndex(a => a.id === data.id);
+                        if (idx !== -1) {
+                            this.apis[idx] = {
+                                ...this.apis[idx],
+                                name: data.name,
+                                group: data.group,
+                                type: data.type,
+                                endpoint: data.stream_url.split('?')[0],
+                                stream_url: data.stream_url,
+                                token: data.token,
+                                clearkey: data.clearkey,
+                                logo: data.logo,
+                                expEpoch: expVal
+                            };
+                            this.showToast(`Replaced API "${data.name}"`);
+                        }
+                    } else {
+                        this.apis.unshift({
+                            id: data.id || ('api-' + Date.now()),
+                            name: data.name,
+                            group: data.group,
+                            type: data.type,
+                            endpoint: data.stream_url.split('?')[0],
+                            stream_url: data.stream_url,
+                            token: data.token,
+                            clearkey: data.clearkey,
+                            logo: data.logo,
+                            expEpoch: expVal,
+                            affectedChannelsCount: 1,
+                            affectedNames: data.name
+                        });
+                        this.showToast(`Added new API "${data.name}"`);
+                    }
+
+                    this.calculateExpiries();
+                    this.persistApis();
+                    this.showApiModal = false;
+                    this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+                },
+
+                deleteApi(id) {
+                    const target = this.apis.find(a => a.id === id);
+                    if (!target) return;
+                    if (confirm(`Are you sure you want to delete "${target.name}"?`)) {
+                        this.apis = this.apis.filter(a => a.id !== id);
+                        this.calculateExpiries();
+                        this.persistApis();
+                        this.showToast(`Deleted API "${target.name}"`);
+                    }
+                },
+
+                openBatchReplaceModal() {
+                    this.batchTokenInput = '';
+                    this.showBatchModal = true;
+                    this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+                },
+
+                applyBatchToken() {
+                    const input = this.batchTokenInput.trim();
+                    if (!input) {
+                        alert('Please enter a valid playlist URL or token string.');
+                        return;
+                    }
+
+                    let count = 0;
+                    this.apis.forEach(api => {
+                        if (this.batchTargetGroup === 'All' || api.group === this.batchTargetGroup) {
+                            if (input.startsWith('http')) {
+                                api.stream_url = input;
+                                api.endpoint = input;
+                                const tokenMatch = input.match(/\/Jtv\/([^\/]+)\//);
+                                if (tokenMatch) {
+                                    api.token = 'token=' + tokenMatch[1];
+                                }
+                            } else {
+                                api.token = input;
+                            }
+                            count++;
+                        }
+                    });
+
+                    this.calculateExpiries();
+                    this.persistApis();
+                    this.showBatchModal = false;
+                    this.showToast(`Updated across ${count} APIs!`);
+                },
+
+                resetToDefaultApis() {
+                    if (confirm('Reset to standard Sony LIV and PlayIndia Jtv APIs?')) {
+                        localStorage.removeItem('prakhar_managed_apis_v2');
+                        this.apis = this.extractInitialApis();
+                        this.calculateExpiries();
+                        this.persistApis();
+                        this.showToast('Reset back to Sony LIV & PlayIndia Jtv APIs');
+                        this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+                    }
+                },
+
+                copyToken(text) {
+                    if (!text) return;
+                    navigator.clipboard.writeText(text).then(() => {
+                        this.showToast('Copied token to clipboard');
+                    }).catch(() => {
+                        this.showToast('Copy failed');
+                    });
+                },
+
+                showToast(msg) {
+                    this.toastMessage = msg;
+                    setTimeout(() => {
+                        if (this.toastMessage === msg) this.toastMessage = '';
+                    }, 3500);
+                }
+            };
+        }
+    </script>
+</body>
+</html>

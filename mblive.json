@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "service": "JioTV MBLive Cookie Feed",
+  "endpoint": "/mblive",
+  "cookie": "__hdnea__=st=1795917858~exp=1795939458~acl=/*~hmac=2fe51a3c11bad87c74352028e1c4e5a99cd688b03c920b905be0967050c7527e",
+  "exp_ist": "29 Nov 2026, 01:34:18 pm IST",
+  "updated": "07:34:19 29-11-2026"
+}
