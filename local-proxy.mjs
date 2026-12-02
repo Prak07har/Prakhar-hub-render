@@ -5,7 +5,12 @@ import WebTorrent from 'webtorrent';
 import mysql from 'mysql2/promise';
 import { fileURLToPath } from 'node:url';
 
-const wtClient = new WebTorrent();
+const wtClient = new WebTorrent({
+  dht: false,
+  lsd: false,
+  utp: false,
+  maxConns: 40,
+});
 const wtTorrents = new Map();
 
 let dbPool = null;
