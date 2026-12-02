@@ -770,7 +770,7 @@
                             :aria-current="currentView === 'vod' ? 'page' : null">
                             <span class="text-amber-400">🎬</span> Movies & Series
                         </button>
-                        <button @click="currentView = 'webtor'; window.scrollTo({top: 0, behavior: 'smooth'})"
+                        <button x-show="isAdmin" @click="currentView = 'webtor'; window.scrollTo({top: 0, behavior: 'smooth'})"
                             class="nav-link font-medium"
                             :aria-current="currentView === 'webtor' ? 'page' : null">
                             <span class="text-cyan-400">⚡</span> Webtor
@@ -822,7 +822,7 @@
                     :aria-current="currentView === 'vod' ? 'page' : null">
                     <span class="text-amber-400">🎬</span> Movies & Series
                 </button>
-                <button @click="currentView = 'webtor'; window.scrollTo({top: 0, behavior: 'smooth'})"
+                <button x-show="isAdmin" @click="currentView = 'webtor'; window.scrollTo({top: 0, behavior: 'smooth'})"
                     class="nav-link shrink-0 font-medium"
                     :aria-current="currentView === 'webtor' ? 'page' : null">
                     <span class="text-cyan-400">⚡</span> Webtor
@@ -974,7 +974,7 @@
 
 
         <!-- WEBTOR TORRENT STREAMER -->
-        <main x-show="currentView === 'webtor'" x-cloak class="flex-1 pb-20" x-data="webtorApp()">
+        <main x-show="isAdmin && currentView === 'webtor'" x-cloak class="flex-1 pb-20" x-data="webtorApp()">
             <section class="container-x pt-8 pb-6">
                 <div class="rounded-2xl border border-white/10 bg-[#0d0f17]/90 p-6 sm:p-8 shadow-2xl">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
