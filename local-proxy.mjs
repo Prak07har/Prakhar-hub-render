@@ -2,10 +2,42 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import WebTorrent from 'webtorrent';
+import mysql from 'mysql2/promise';
 import { fileURLToPath } from 'node:url';
 
 const wtClient = new WebTorrent();
 const wtTorrents = new Map();
+
+let dbPool = null;
+async function getDbPool() {
+  if (dbPool) return dbPool;
+  const dbName = process.env.MYSQL_DATABASE || 'prakhar_hub';
+  if (process.env.DATABASE_URL) {
+    dbPool = mysql.createPool(process.env.DATABASE_URL);
+  } else {
+    const baseCfg = {
+      host: process.env.MYSQL_HOST || '127.0.0.1',
+      port: Number(process.env.MYSQL_PORT || 3306),
+      user: process.env.MYSQL_USER || 'root',
+      password: process.env.MYSQL_PASSWORD ?? '',
+    };
+    const conn = await mysql.createConnection(baseCfg);
+    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName.replace(/`/g, '')}\``);
+    await conn.end();
+    dbPool = mysql.createPool({ ...baseCfg, database: dbName, waitForConnections: true, connectionLimit: 10 });
+  }
+  await dbPool.query(`
+    CREATE TABLE IF NOT EXISTS saved_magnets (
+      id VARCHAR(64) PRIMARY KEY,
+      tmdbId VARCHAR(64) DEFAULT '',
+      title VARCHAR(255) NOT NULL,
+      magnet TEXT NOT NULL,
+      file VARCHAR(512) DEFAULT '',
+      updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    )
+  `);
+  return dbPool;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -132,7 +164,10 @@ const server = http.createServer(async (req, res) => {
             return;
           }
           const t = wtClient.add(magnet);
-          const timer = setTimeout(() => reject(new Error('Timed out waiting for torrent metadata (no peers?)')), 45000);
+          const timer = setTimeout(() => {
+            try { t.destroy(); } catch {}
+            reject(new Error('Timed out waiting for torrent metadata after 2 minutes (no active seeders/peers found).'));
+          }, 120000);
           t.once('ready', () => {
             clearTimeout(timer);
             wtTorrents.set(t.infoHash, t);
@@ -175,7 +210,15 @@ const server = http.createServer(async (req, res) => {
       if (reqUrl.pathname === '/api/webtor/stream') {
         const id = reqUrl.searchParams.get('id');
         const filePath = reqUrl.searchParams.get('file');
-        const torrent = wtTorrents.get(id) || wtClient.torrents.find((t) => t.infoHash === id);
+        let torrent = wtTorrents.get(id) || wtClient.torrents.find((t) => t.infoHash === id);
+        if (!torrent && id) {
+          torrent = await new Promise((resolve, reject) => {
+            const t = wtClient.add(id);
+            const timer = setTimeout(() => reject(new Error('Torrent not found / timed out')), 60000);
+            t.once('ready', () => { clearTimeout(timer); wtTorrents.set(t.infoHash, t); resolve(t); });
+            t.once('error', (err) => { clearTimeout(timer); reject(err); });
+          }).catch(() => null);
+        }
         if (!torrent) {
           res.writeHead(404);
           return res.end('Torrent not found');
@@ -198,6 +241,16 @@ const server = http.createServer(async (req, res) => {
           '.srt': 'text/plain; charset=utf-8',
         };
         const contentType = mimeMap[ext] || 'application/octet-stream';
+
+        if (req.method === 'HEAD') {
+          res.writeHead(200, {
+            'Content-Length': total,
+            'Accept-Ranges': 'bytes',
+            'Content-Type': contentType,
+            'Access-Control-Allow-Origin': '*',
+          });
+          return res.end();
+        }
 
         if (range) {
           const parts = range.replace(/bytes=/, '').split('-');
@@ -234,6 +287,97 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(500, corsHeaders);
       return res.end(JSON.stringify({ error: err.message || 'WebTorrent error' }));
+    }
+  }
+
+  // Saved Magnets API (/api/magnets) backed by MySQL
+  if (reqUrl.pathname === '/api/magnets') {
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Content-Type': 'application/json',
+    };
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, corsHeaders);
+      return res.end();
+    }
+
+    try {
+      const pool = await getDbPool();
+
+      if (req.method === 'GET') {
+        const [items] = await pool.query('SELECT id, tmdbId, title, magnet, file, updatedAt FROM saved_magnets ORDER BY updatedAt DESC');
+        const tmdbId = reqUrl.searchParams.get('tmdbId');
+        const title = (reqUrl.searchParams.get('title') || '').trim().toLowerCase();
+        if (tmdbId || title) {
+          const match = items.find((m) =>
+            (tmdbId && String(m.tmdbId) === String(tmdbId)) ||
+            (title && m.title && m.title.trim().toLowerCase() === title)
+          );
+          res.writeHead(200, corsHeaders);
+          return res.end(JSON.stringify({ item: match || null, items }));
+        }
+        res.writeHead(200, corsHeaders);
+        return res.end(JSON.stringify({ items }));
+      }
+
+      if (req.method === 'POST') {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        const body = JSON.parse(Buffer.concat(chunks).toString() || '{}');
+        const magnet = (body.magnet || '').trim();
+        if (!magnet) {
+          res.writeHead(400, corsHeaders);
+          return res.end(JSON.stringify({ error: 'Missing magnet link' }));
+        }
+        const tmdbId = body.tmdbId ? String(body.tmdbId).trim() : '';
+        const title = (body.title || '').trim() || 'Untitled Movie';
+        const file = (body.file || '').trim();
+
+        const [existing] = await pool.query(
+          'SELECT id FROM saved_magnets WHERE (tmdbId != "" AND tmdbId = ?) OR magnet = ? LIMIT 1',
+          [tmdbId, magnet]
+        );
+        const id = existing.length > 0
+          ? existing[0].id
+          : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+        if (existing.length > 0) {
+          await pool.query(
+            'UPDATE saved_magnets SET tmdbId = ?, title = ?, magnet = ?, file = ? WHERE id = ?',
+            [tmdbId, title, magnet, file, id]
+          );
+        } else {
+          await pool.query(
+            'INSERT INTO saved_magnets (id, tmdbId, title, magnet, file) VALUES (?, ?, ?, ?, ?)',
+            [id, tmdbId, title, magnet, file]
+          );
+        }
+
+        const [items] = await pool.query('SELECT id, tmdbId, title, magnet, file, updatedAt FROM saved_magnets ORDER BY updatedAt DESC');
+        const item = items.find((m) => m.id === id) || { id, tmdbId, title, magnet, file };
+        res.writeHead(200, corsHeaders);
+        return res.end(JSON.stringify({ ok: true, item, items }));
+      }
+
+      if (req.method === 'DELETE') {
+        const id = reqUrl.searchParams.get('id');
+        if (!id) {
+          res.writeHead(400, corsHeaders);
+          return res.end(JSON.stringify({ error: 'Missing id' }));
+        }
+        await pool.query('DELETE FROM saved_magnets WHERE id = ?', [id]);
+        const [items] = await pool.query('SELECT id, tmdbId, title, magnet, file, updatedAt FROM saved_magnets ORDER BY updatedAt DESC');
+        res.writeHead(200, corsHeaders);
+        return res.end(JSON.stringify({ ok: true, items }));
+      }
+
+      res.writeHead(405, corsHeaders);
+      return res.end(JSON.stringify({ error: 'Method not allowed' }));
+    } catch (err) {
+      res.writeHead(500, corsHeaders);
+      return res.end(JSON.stringify({ error: err.message || 'MySQL error' }));
     }
   }
 

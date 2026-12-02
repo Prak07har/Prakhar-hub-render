@@ -988,7 +988,7 @@
                     </div>
 
                     <form @submit.prevent="loadTorrent()" class="flex flex-col sm:flex-row gap-3">
-                        <input type="text" x-model="magnetInput" placeholder="magnet:?xt=urn:btih:... or infohash"
+                        <input type="text" x-model="magnetInput" placeholder="magnet:?xt=urn:btih:... or https:// (Filemoon / Streamtape / MP4)"
                             class="field flex-1 !py-3 !px-4 !text-sm font-mono" required />
                         <button type="submit" :disabled="loading"
                             class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-sm transition disabled:opacity-50 shrink-0">
@@ -996,6 +996,38 @@
                             <span x-show="loading">Loading...</span>
                         </button>
                     </form>
+
+                    <!-- Save Magnet to Movies Section -->
+                    <div class="mt-4 pt-4 border-t border-white/10 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                        <input type="text" x-model="saveTitle" placeholder="Movie / Series Title (e.g. Inception)"
+                            class="field flex-1 !py-2.5 !px-3.5 !text-xs" />
+                        <input type="text" x-model="saveTmdbId" placeholder="TMDB ID (optional, e.g. 27205)"
+                            class="field sm:w-52 !py-2.5 !px-3.5 !text-xs font-mono" />
+                        <button type="button" @click="saveMagnet()" :disabled="!magnetInput.trim()"
+                            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition disabled:opacity-40 shrink-0">
+                            💾 Save to Movies
+                        </button>
+                    </div>
+                    <template x-if="saveMsg">
+                        <div class="mt-2 text-xs text-emerald-300 font-mono" x-text="saveMsg"></div>
+                    </template>
+
+                    <template x-if="loading">
+                        <div class="mt-4 p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/20 space-y-2.5">
+                            <div class="flex items-center gap-2.5 text-xs font-mono">
+                                <span x-text="loadStep > 1 ? '✅' : '⏳'"></span>
+                                <span :class="loadStep >= 1 ? 'text-cyan-300' : 'text-[color:var(--text-3)]'">Step 1: Connecting to Magnet & Trackers...</span>
+                            </div>
+                            <div class="flex items-center gap-2.5 text-xs font-mono">
+                                <span x-text="loadStep > 2 ? '✅' : (loadStep === 2 ? '⏳' : '○')"></span>
+                                <span :class="loadStep >= 2 ? 'text-cyan-300' : 'text-[color:var(--text-3)]'">Step 2: Fetching Torrent Metadata & Peers (up to 2 min)...</span>
+                            </div>
+                            <div class="flex items-center gap-2.5 text-xs font-mono">
+                                <span x-text="loadStep > 3 ? '✅' : (loadStep === 3 ? '⏳' : '○')"></span>
+                                <span :class="loadStep >= 3 ? 'text-cyan-300' : 'text-[color:var(--text-3)]'">Step 3: Loading File List...</span>
+                            </div>
+                        </div>
+                    </template>
 
                     <template x-if="error">
                         <div class="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm" x-text="error"></div>
@@ -1020,6 +1052,18 @@
                                     </select>
                                 </div>
                             </template>
+                            <a :href="'vlc://' + window.location.origin + streamUrl"
+                                class="px-2.5 py-1 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 text-xs font-medium transition">
+                                ▶ VLC
+                            </a>
+                            <a :href="'intent:' + window.location.origin + streamUrl + '#Intent;package=com.mxtech.videoplayer.ad;end'"
+                                class="px-2.5 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 text-xs font-medium transition">
+                                ▶ MX Player
+                            </a>
+                            <button type="button" @click="navigator.clipboard.writeText(window.location.origin + streamUrl); $el.textContent = '✅ Copied!'; setTimeout(() => $el.textContent = '📋 Copy URL', 2000)"
+                                class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+                                📋 Copy URL
+                            </button>
                             <button @click="streamUrl = ''; playingFile = ''; audioTracks = []" class="text-xs text-[color:var(--text-2)] hover:text-white">Close Player</button>
                         </div>
                     </div>
@@ -1054,6 +1098,38 @@
                     </div>
                 </div>
             </section>
+
+            <!-- Saved Magnets List -->
+            <section x-show="savedMagnets.length > 0" class="container-x pb-8">
+                <div class="rounded-2xl border border-white/10 bg-[#0d0f17]/90 overflow-hidden shadow-xl">
+                    <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+                        <h2 class="text-sm font-semibold text-white">Saved Movie Magnets (<span x-text="savedMagnets.length"></span>)</h2>
+                    </div>
+                    <div class="divide-y divide-white/5">
+                        <template x-for="item in savedMagnets" :key="item.id">
+                            <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/[0.02]">
+                                <div class="min-w-0">
+                                    <p class="text-sm text-white font-medium truncate" x-text="item.title"></p>
+                                    <p class="text-xs text-[color:var(--text-3)] font-mono truncate">
+                                        <span x-show="item.tmdbId" x-text="'TMDB: ' + item.tmdbId + ' • '"></span>
+                                        <span x-text="item.magnet.slice(0, 60) + '...'"></span>
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button @click="magnetInput = item.magnet; saveTitle = item.title; saveTmdbId = item.tmdbId || ''; loadTorrent()"
+                                        class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-medium transition">
+                                        Load
+                                    </button>
+                                    <button @click="deleteSavedMagnet(item.id)"
+                                        class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium transition">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <script>
@@ -1063,10 +1139,59 @@
                     torrentId: '',
                     files: [],
                     loading: false,
+                    loadStep: 0,
                     error: '',
                     streamUrl: '',
                     playingFile: '',
                     audioTracks: [],
+                    saveTitle: '',
+                    saveTmdbId: '',
+                    saveMsg: '',
+                    savedMagnets: [],
+                    init() {
+                        this.fetchSavedMagnets();
+                    },
+                    async fetchSavedMagnets() {
+                        try {
+                            const res = await fetch('/api/magnets');
+                            if (res.ok) {
+                                const data = await res.json();
+                                this.savedMagnets = data.items || [];
+                            }
+                        } catch { }
+                    },
+                    async saveMagnet() {
+                        this.error = '';
+                        this.saveMsg = '';
+                        try {
+                            const res = await fetch('/api/magnets', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    magnet: this.magnetInput.trim(),
+                                    title: this.saveTitle.trim() || this.playingFile || 'Untitled Movie',
+                                    tmdbId: this.saveTmdbId.trim(),
+                                    file: this.playingFile || ''
+                                })
+                            });
+                            const data = await res.json();
+                            if (!res.ok) throw new Error(data.error || 'Failed to save magnet');
+                            this.savedMagnets = data.items || [];
+                            this.saveMsg = 'Saved "' + (data.item?.title || 'Movie') + '"! It will now play in Movies → Server 5 (Magnet).';
+                            setTimeout(() => { this.saveMsg = ''; }, 5000);
+                        } catch (e) {
+                            this.error = e.message;
+                        }
+                    },
+                    async deleteSavedMagnet(id) {
+                        try {
+                            const res = await fetch('/api/magnets?id=' + encodeURIComponent(id), { method: 'DELETE' });
+                            if (res.ok) {
+                                const data = await res.json();
+                                this.savedMagnets = data.items || [];
+                            }
+                        } catch { }
+                    },
                     loadAudioTracks() {
                         const v = this.$refs.webtorVideo;
                         if (v && v.audioTracks) {
@@ -1084,10 +1209,12 @@
                     },
                     async loadTorrent() {
                         this.loading = true;
+                        this.loadStep = 1;
                         this.error = '';
                         this.files = [];
                         this.streamUrl = '';
                         try {
+                            this.loadStep = 2;
                             const addRes = await fetch('/api/webtor/add', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
@@ -1096,14 +1223,17 @@
                             const addData = await addRes.json();
                             if (!addRes.ok) throw new Error(addData.error || 'Failed to add torrent');
                             this.torrentId = addData.id || addData.resource_id || addData.infohash || this.magnetInput.trim();
+                            this.loadStep = 3;
                             const lsRes = await fetch('/api/webtor/ls?id=' + encodeURIComponent(this.torrentId));
                             const lsData = await lsRes.json();
                             if (!lsRes.ok) throw new Error(lsData.error || 'Failed to list files');
                             this.files = Array.isArray(lsData) ? lsData : (lsData.items || lsData.files || []);
+                            this.loadStep = 4;
                         } catch (e) {
                             this.error = e.message;
                         } finally {
                             this.loading = false;
+                            this.loadStep = 0;
                         }
                     },
                     async getFileUrl(file) {
@@ -1386,9 +1516,32 @@
 
             <!-- Primary Video Frame (Full Screen, Single Native Controls) -->
             <div class="absolute inset-0 w-full h-full bg-black flex items-center justify-center">
-                <iframe x-ref="vodIframe" :src="currentVodEmbedUrl" class="w-full h-full border-0 pointer-events-auto"
+                <iframe x-show="!vodIsMagnetServer" x-ref="vodIframe" :src="currentVodEmbedUrl" class="w-full h-full border-0 pointer-events-auto"
                     allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"
                     allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+                <video x-show="vodIsMagnetServer && vodMagnetStreamUrl" x-ref="vodMagnetVideo" :src="vodMagnetStreamUrl"
+                    controls autoplay class="w-full h-full bg-black pointer-events-auto"></video>
+                <div x-show="vodIsMagnetServer && vodMagnetStreamUrl"
+                    class="absolute bottom-16 right-4 z-50 flex items-center gap-2 pointer-events-auto">
+                    <a :href="'vlc://' + window.location.origin + vodMagnetStreamUrl"
+                        class="px-3 py-1.5 rounded-lg bg-orange-600/90 hover:bg-orange-500 text-white text-xs font-semibold shadow-lg transition">
+                        ▶ Open in VLC
+                    </a>
+                    <a :href="'intent:' + window.location.origin + vodMagnetStreamUrl + '#Intent;package=com.mxtech.videoplayer.ad;end'"
+                        class="px-3 py-1.5 rounded-lg bg-blue-600/90 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg transition">
+                        ▶ MX Player
+                    </a>
+                    <button type="button" @click="navigator.clipboard.writeText(window.location.origin + vodMagnetStreamUrl); $el.textContent = '✅ Copied!'; setTimeout(() => $el.textContent = '📋 Copy URL', 2000)"
+                        class="px-3 py-1.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-white text-xs font-semibold shadow-lg transition">
+                        📋 Copy URL
+                    </button>
+                </div>
+                <div x-show="vodIsMagnetServer && !vodMagnetStreamUrl" class="text-center px-6 max-w-md">
+                    <div x-show="vodMagnetLoading" class="text-cyan-300 text-sm font-mono animate-pulse">
+                        ⚡ Connecting to WebTorrent & loading stream...
+                    </div>
+                    <div x-show="vodMagnetError" class="text-rose-300 text-sm bg-rose-500/10 border border-rose-500/30 rounded-xl p-4" x-text="vodMagnetError"></div>
+                </div>
             </div>
 
             <!-- Netflix Floating Top Bar (Fades out after 3 seconds of inactivity) -->
@@ -1439,6 +1592,7 @@
                             <option value="1" class="bg-zinc-900 text-white">Server 2</option>
                             <option value="2" class="bg-zinc-900 text-white">Server 3</option>
                             <option value="3" class="bg-zinc-900 text-white">Server 4</option>
+                            <option value="4" class="bg-zinc-900 text-white">Server 5 (Magnet)</option>
                         </select>
                     </div>
 
@@ -1731,6 +1885,10 @@
                 vodSeasons: [],
                 vodEpisodes: [1, 2, 3, 4, 5, 6, 7, 8],
                 currentVodEmbedUrl: '',
+                vodMagnetStreamUrl: '',
+                vodMagnetLoading: false,
+                vodMagnetError: '',
+                vodIsMagnetServer: false,
 
                 search: '',
                 selectedCategory: 'All',
@@ -2231,9 +2389,75 @@
                         return;
                     }
 
+                    if (srv && srv.type === 'magnet') {
+                        this.vodIsMagnetServer = true;
+                        this.currentVodEmbedUrl = '';
+                        this.loadVodMagnetStream();
+                        return;
+                    }
+
+                    this.vodIsMagnetServer = false;
+                    this.vodMagnetStreamUrl = '';
+                    this.vodMagnetError = '';
                     this.currentVodEmbedUrl = isTv
                         ? srv.tv(id, this.vodSelectedSeason, this.vodSelectedEpisode)
                         : srv.movie(id);
+                },
+
+                async loadVodMagnetStream() {
+                    if (!this.activeVodItem) return;
+                    this.vodMagnetLoading = true;
+                    this.vodMagnetError = '';
+                    this.vodMagnetStreamUrl = '';
+                    try {
+                        const tmdbId = this.activeVodItem.id || '';
+                        const title = this.activeVodItem.title || this.activeVodItem.name || '';
+                        const res = await fetch('/api/magnets?tmdbId=' + encodeURIComponent(tmdbId) + '&title=' + encodeURIComponent(title));
+                        const data = await res.json();
+                        if (!res.ok || !data.item) {
+                            throw new Error('No saved magnet found for "' + (title || tmdbId) + '". Save one from the Admin Webtor panel.');
+                        }
+                        const saved = data.item;
+                        const link = (saved.magnet || '').trim();
+                        if (/^https?:\/\//i.test(link)) {
+                            const isDirectVideo = /\.(mp4|mkv|webm|m3u8)(\?|$)/i.test(link) || link.includes('pixeldrain.com/api/file/');
+                            if (isDirectVideo) {
+                                this.vodMagnetStreamUrl = link;
+                            } else {
+                                this.vodIsMagnetServer = false;
+                                this.currentVodEmbedUrl = link;
+                            }
+                            return;
+                        }
+                        const addRes = await fetch('/api/webtor/add', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ magnet: saved.magnet })
+                        });
+                        const addData = await addRes.json();
+                        if (!addRes.ok) throw new Error(addData.error || 'Failed to add torrent');
+                        const torrentId = addData.id || addData.infohash;
+                        const lsRes = await fetch('/api/webtor/ls?id=' + encodeURIComponent(torrentId));
+                        const lsData = await lsRes.json();
+                        if (!lsRes.ok) throw new Error(lsData.error || 'Failed to list torrent files');
+                        const files = Array.isArray(lsData) ? lsData : (lsData.items || lsData.files || []);
+                        const videoExts = ['.mp4', '.mkv', '.webm', '.avi', '.mov', '.m4v'];
+                        let targetFile = saved.file ? files.find(f => f.path === saved.file || f.name === saved.file) : null;
+                        if (!targetFile) {
+                            const videoFiles = files.filter(f => videoExts.some(ext => (f.name || '').toLowerCase().endsWith(ext)));
+                            videoFiles.sort((a, b) => (b.size || 0) - (a.size || 0));
+                            targetFile = videoFiles[0] || files[0];
+                        }
+                        if (!targetFile) throw new Error('No playable files found in torrent.');
+                        const urlRes = await fetch('/api/webtor/url?id=' + encodeURIComponent(torrentId) + '&file=' + encodeURIComponent(targetFile.path || targetFile.name));
+                        const urlData = await urlRes.json();
+                        if (!urlRes.ok) throw new Error(urlData.error || 'Failed to get stream URL');
+                        this.vodMagnetStreamUrl = urlData.url;
+                    } catch (e) {
+                        this.vodMagnetError = e.message || 'Failed to load magnet stream';
+                    } finally {
+                        this.vodMagnetLoading = false;
+                    }
                 },
 
                 refreshVodIframe() {
@@ -2243,6 +2467,9 @@
                 closeVodPlayer() {
                     this.showVodPlayerModal = false;
                     this.currentVodEmbedUrl = '';
+                    this.vodMagnetStreamUrl = '';
+                    this.vodMagnetError = '';
+                    this.vodIsMagnetServer = false;
                 },
 
                 openExternalVodLink() {

@@ -6,7 +6,8 @@ window.VOD_CONFIG = {
     { name: 'Server 1', desc: 'VidLink HD - Multi Audio & Hindi', movie: (id) => 'https://vidlink.pro/movie/' + id + '?autoplay=true&multiAudio=1', tv: (id, s, e) => 'https://vidlink.pro/tv/' + id + '/' + s + '/' + e + '?autoplay=true&multiAudio=1' },
     { name: 'Server 2', desc: 'AutoEmbed VIP - Multi Audio & Regional', movie: (id) => 'https://player.autoembed.cc/embed/movie/' + id, tv: (id, s, e) => 'https://player.autoembed.cc/embed/tv/' + id + '/' + s + '/' + e },
     { name: 'Server 3', desc: 'VidSrc v2 - Ultra Fast', movie: (id) => 'https://vidsrc.to/embed/movie/' + id, tv: (id, s, e) => 'https://vidsrc.to/embed/tv/' + id + '/' + s + '/' + e },
-    { name: 'Server 4', desc: 'Embed.su - High Bitrate', movie: (id) => 'https://embed.su/embed/movie/' + id, tv: (id, s, e) => 'https://embed.su/embed/tv/' + id + '/' + s + '/' + e }
+    { name: 'Server 4', desc: 'Embed.su - High Bitrate', movie: (id) => 'https://embed.su/embed/movie/' + id, tv: (id, s, e) => 'https://embed.su/embed/tv/' + id + '/' + s + '/' + e },
+    { name: 'Server 5 (Magnet)', desc: 'Saved Torrent Stream (WebTorrent)', type: 'magnet', movie: () => '', tv: () => '' }
   ]
 };
 
